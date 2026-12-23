@@ -1,0 +1,36 @@
+MobileCLIP-S0 ONNX Derivative Work Notice
+
+Derivative date: 2026-12-23
+Base model: MobileCLIP-S0
+Base checkpoint SHA-256: 809b408eff74f8058843e86a1f92967097d42ba782450e85b8f4867b7f0ca0b7
+
+This project created a Model Derivative for non-commercial academic Beta
+research. No retraining or fine-tuning was performed.
+
+Modifications:
+1. Reparameterized the official inference model using the upstream
+   reparameterize_model function.
+2. Exported the image encoder to ONNX opset 17 with a batch dimension.
+3. During conversion only, replaced the semantically equivalent global
+   average pooling in SEBlock with adaptive_avg_pool2d(output_size=1) so
+   the ONNX graph uses a static pooling kernel. Upstream source files were
+   not modified.
+4. Applied static QDQ quantization with QUInt8 activations and per-channel
+   QUInt8 weights using official repository images as calibration inputs.
+
+Generated runtime asset:
+File: mobileclip_s0_image_int8.onnx
+Size: 12619531 bytes
+SHA-256: 900318cca045eab052a94edff2361751ece5f400d597cf6c867caca98eabc232
+
+Host conversion checks:
+- PyTorch and ONNX float32 outputs have cosine similarity greater than 0.999999.
+- Float32 and INT8 ONNX outputs both execute and return shape [1, 512].
+- The random-tensor float32/INT8 cosine check was approximately 0.177. This
+  check only demonstrates that the quantized graph executes. It is not a
+  model quality result for real photos.
+- Image encoding speed, quantization degradation and device compatibility
+  remain unverified and must be evaluated by G0-03 on D1 and D2.
+
+The Apple Machine Learning Research Model License Agreement is included with
+this derivative at licenses/Apple-ML-Research-Model-License.txt.

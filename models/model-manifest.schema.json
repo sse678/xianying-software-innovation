@@ -1,0 +1,191 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://xianying.local/schemas/model-manifest-1.0.0.json",
+  "title": "Xianying G0 model asset manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "name",
+    "version",
+    "fileName",
+    "fileSize",
+    "sha256",
+    "sourceUrl",
+    "sourceRevision",
+    "retrievedAtUtc",
+    "codeLicense",
+    "weightLicense",
+    "dataLicense",
+    "dataIncluded",
+    "preprocessVersion",
+    "derivativeType",
+    "useScope",
+    "licenseReview",
+    "requiredFiles"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "name": {
+      "$ref": "#/$defs/nonEmptyString"
+    },
+    "version": {
+      "$ref": "#/$defs/nonEmptyString"
+    },
+    "fileName": {
+      "$ref": "#/$defs/nonEmptyString"
+    },
+    "fileSize": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "sourceUrl": {
+      "type": "string",
+      "pattern": "^https://"
+    },
+    "sourceRevision": {
+      "$ref": "#/$defs/revision"
+    },
+    "retrievedAtUtc": {
+      "$ref": "#/$defs/utcTimestamp"
+    },
+    "codeLicense": {
+      "$ref": "#/$defs/nonEmptyString"
+    },
+    "weightLicense": {
+      "$ref": "#/$defs/nonEmptyString"
+    },
+    "dataLicense": {
+      "const": "NOT_DISTRIBUTED"
+    },
+    "dataIncluded": {
+      "const": false
+    },
+    "preprocessVersion": {
+      "$ref": "#/$defs/nonEmptyString"
+    },
+    "derivativeType": {
+      "const": "ONNX_CONVERSION_INT8_QUANTIZATION"
+    },
+    "useScope": {
+      "const": "NON_COMMERCIAL_ACADEMIC_RESEARCH"
+    },
+    "licenseReview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "conclusion"
+      ],
+      "properties": {
+        "reviewId": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "reviewedAtUtc": {
+          "$ref": "#/$defs/utcTimestamp"
+        },
+        "licenseUrl": {
+          "type": "string",
+          "pattern": "^https://"
+        },
+        "licenseRevision": {
+          "$ref": "#/$defs/revision"
+        },
+        "rightsObserved": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "USE",
+              "COPY",
+              "MODIFY",
+              "DISTRIBUTE_MODEL_DERIVATIVE"
+            ]
+          }
+        },
+        "conditions": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "INCLUDE_CODE_LICENSE",
+              "INCLUDE_MODEL_LICENSE",
+              "ATTRIBUTION",
+              "IDENTIFY_DERIVATIVE"
+            ]
+          }
+        },
+        "conclusion": {
+          "enum": [
+            "APPROVED_RESEARCH_BETA",
+            "BLOCKED_LICENSE",
+            "PENDING_REVIEW"
+          ]
+        }
+      }
+    },
+    "requiredFiles": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "role",
+          "path",
+          "fileSize",
+          "sha256"
+        ],
+        "properties": {
+          "role": {
+            "enum": [
+              "CODE_LICENSE",
+              "MODEL_LICENSE",
+              "SOURCE_NOTICE",
+              "DERIVATIVE_NOTICE"
+            ]
+          },
+          "path": {
+            "enum": [
+              "licenses/MobileCLIP-Code-MIT.txt",
+              "licenses/Apple-ML-Research-Model-License.txt",
+              "notices/MobileCLIP-Source-Notice.txt",
+              "notices/MobileCLIP-ONNX-Derivative-Notice.txt"
+            ]
+          },
+          "fileSize": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "sha256": {
+            "$ref": "#/$defs/sha256"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "nonEmptyString": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "revision": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40,64}$"
+    },
+    "utcTimestamp": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$"
+    }
+  }
+}

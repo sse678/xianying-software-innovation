@@ -20,5 +20,9 @@ __pycache__/
 .g0deps/
 .pytest_cache/
 .python-version
+models/*.onnx
+models/*.pt
+models/*.pth
+models/.cache/
 .DS_Store
 Thumbs.db

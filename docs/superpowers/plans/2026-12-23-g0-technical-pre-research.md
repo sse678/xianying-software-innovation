@@ -118,23 +118,23 @@ git commit -m "feat: add g0 evidence calculator"
 - 清单字段为 `name`、`version`、`sourceUrl`、`sourceRevision`、`codeLicense`、`weightLicense`、`dataLicense`、`redistributableInApk`、`fileName`、`fileSize`、`sha256`、`preprocessVersion`。
 - `check_model_manifest.py <manifest> <model-file>` 仅在名称和版本非空、允许分发、文件大小一致且SHA-256一致时返回0。
 
-- [ ] **步骤 1：为有效清单、哈希错误、大小错误和禁止分发写失败测试。**
+- [x] **步骤 1：为有效清单、哈希错误、大小错误和禁止分发写失败测试。**
 
 运行：`python -m unittest tools/g0/test_model_manifest.py -v`
 
-- [ ] **步骤 2：记录MobileCLIP代码、权重和数据的官方条款。**
+- [x] **步骤 2：记录MobileCLIP代码、权重和数据的官方条款。**
 
 记录来源URL、核对日期、许可证标识、再分发结论、署名义务和转换为ONNX后的分发要求。不得把权重写成普通开源许可。
 
-- [ ] **步骤 3：实现清单检查器并更新忽略规则。**
+- [x] **步骤 3：实现清单检查器并更新忽略规则。**
 
 在 `.gitignore` 中忽略模型文件和下载语料。Git只保存清单示例、脚本和许可说明。
 
-- [ ] **步骤 4：从官方来源取得一个模型并计算SHA-256。**
+- [x] **步骤 4：从官方来源取得一个模型并计算SHA-256。**
 
 写入本地清单，不写令牌和私人URL。只有确认允许随测试APK分发时，结论为 `APPROVED_BUNDLE`；否则记录 `BLOCKED_LICENSE`，并在任务4前评估下一个许可通过的模型中英双语方案。
 
-- [ ] **步骤 5：运行检查和测试。**
+- [x] **步骤 5：运行检查和测试。**
 
 运行：`python -m unittest tools/g0/test_model_manifest.py -v`
 
@@ -142,7 +142,7 @@ git commit -m "feat: add g0 evidence calculator"
 
 预期：测试通过，所选本地模型检查返回0。
 
-- [ ] **步骤 6：提交。**
+- [x] **步骤 6：提交。**
 
 ```powershell
 git add .gitignore docs/g0/model-license-review.md models tools/g0

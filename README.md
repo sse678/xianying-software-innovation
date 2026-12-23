@@ -10,6 +10,8 @@
 - `docs/superpowers/plans/2026-12-23-g0-technical-pre-research.md`：G0-01至G0-07详细预研执行计划
 - `tools/g0/`：G0证据契约、汇总器和自动化测试
 - `evidence/g0/`：脱敏证据说明与后续汇总目录
+- `models/`：模型清单、Schema和模型资产说明
+- `licenses/`、`notices/`：第三方许可副本、来源署名和衍生品声明
 - `CHANGELOG.md`：版本修改记录
 - `CONTRIBUTING.md`：团队分支、提交和评审规范
 - `.githooks/`：提交信息检查钩子

@@ -1,0 +1,63 @@
+{
+  "schemaVersion": "1.0.0",
+  "name": "MobileCLIP-S0",
+  "version": "mobileclip-s0-image-onnx-int8-qdq-v1",
+  "fileName": "mobileclip_s0_image_int8.onnx",
+  "fileSize": 12619531,
+  "sha256": "900318cca045eab052a94edff2361751ece5f400d597cf6c867caca98eabc232",
+  "sourceUrl": "https://huggingface.co/apple/MobileCLIP-S0",
+  "sourceRevision": "71aa3e13dda93115871afbd017336535ba29886c",
+  "retrievedAtUtc": "2026-12-23T21:05:00.000Z",
+  "codeLicense": "MIT",
+  "weightLicense": "Apple Machine Learning Research Model License",
+  "dataLicense": "NOT_DISTRIBUTED",
+  "dataIncluded": false,
+  "preprocessVersion": "mobileclip-s0-224-uint8-qdq-v1",
+  "derivativeType": "ONNX_CONVERSION_INT8_QUANTIZATION",
+  "useScope": "NON_COMMERCIAL_ACADEMIC_RESEARCH",
+  "licenseReview": {
+    "reviewId": "G0-MCLIP-S0-20261223-01",
+    "reviewedAtUtc": "2026-12-23T21:30:00.000Z",
+    "licenseUrl": "https://huggingface.co/apple/MobileCLIP-S0/blob/71aa3e13dda93115871afbd017336535ba29886c/LICENSE",
+    "licenseRevision": "71aa3e13dda93115871afbd017336535ba29886c",
+    "rightsObserved": [
+      "USE",
+      "COPY",
+      "MODIFY",
+      "DISTRIBUTE_MODEL_DERIVATIVE"
+    ],
+    "conditions": [
+      "INCLUDE_CODE_LICENSE",
+      "INCLUDE_MODEL_LICENSE",
+      "ATTRIBUTION",
+      "IDENTIFY_DERIVATIVE"
+    ],
+    "conclusion": "APPROVED_RESEARCH_BETA"
+  },
+  "requiredFiles": [
+    {
+      "role": "CODE_LICENSE",
+      "path": "licenses/MobileCLIP-Code-MIT.txt",
+      "fileSize": 1540,
+      "sha256": "e7b09f708a137b12d14656d05dce036353b426f53eebd215106738a00a0a9357"
+    },
+    {
+      "role": "MODEL_LICENSE",
+      "path": "licenses/Apple-ML-Research-Model-License.txt",
+      "fileSize": 5820,
+      "sha256": "d8f5d9dfbdb60dc81b8f1720421699e7811070f0b46f6668f90253d5ac8c0b20"
+    },
+    {
+      "role": "SOURCE_NOTICE",
+      "path": "notices/MobileCLIP-Source-Notice.txt",
+      "fileSize": 988,
+      "sha256": "3a9820bb8761a75cab9a190aa3fac8ad8e305ff2a3a802fb97e66468232f5f83"
+    },
+    {
+      "role": "DERIVATIVE_NOTICE",
+      "path": "notices/MobileCLIP-ONNX-Derivative-Notice.txt",
+      "fileSize": 1694,
+      "sha256": "cb63e96c335c2d0d319cd4bd4792a37efcae80e89e09ea92751a817bcbc4f9bc"
+    }
+  ]
+}
