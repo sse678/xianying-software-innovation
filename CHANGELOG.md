@@ -22,6 +22,13 @@
 - Debug APK生成成功，应用未包含云SDK或分析SDK。
 - Android SDK、Gradle缓存和构建产物保持在Git之外。
 
+### 修复
+
+- `EvidenceRecorder` 输出补齐任务1证据Schema字段和UTC时间，移除不兼容的 `durationMs` 字段。
+- 校验或写入失败时保留活动样本，允许修正结果或恢复目录后重试。
+- 拒绝非有限数值与控制字符，确保单行JSON可被严格解析。
+- Android单元测试增加到11项，覆盖Schema字段、重试和非法输入。
+
 ## G0 任务3主机素材 - 2026-12-23
 
 ### 新增
