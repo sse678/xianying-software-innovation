@@ -1,0 +1,14 @@
+#!/bin/sh
+
+message_file="$1"
+subject=$(sed -n '1p' "$message_file")
+
+if printf '%s\n' "$subject" | LC_ALL=C grep -Eq '^(feat|fix|docs)(\([a-z0-9._-]+\))?: [[:print:]]+$'; then
+  exit 0
+fi
+
+cat >&2 <<'EOF'
+提交被拒绝：提交信息必须以 feat:、fix: 或 docs: 开头。
+示例：docs(ch4): clarify privacy boundary
+EOF
+exit 1

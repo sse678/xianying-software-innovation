@@ -1,0 +1,48 @@
+name: 策划书修订任务
+description: 为某一章节或文档质量问题建立可追踪任务
+title: "[修订] "
+labels:
+  - documentation
+body:
+  - type: input
+    id: version
+    attributes:
+      label: 目标版本
+      placeholder: CST v0.x
+    validations:
+      required: true
+  - type: input
+    id: chapter
+    attributes:
+      label: 涉及章节
+      placeholder: 第四章 4.3 锚点叙事与证据字幕
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: 当前问题
+      description: 说明内容、逻辑、事实、格式或协作方面的问题
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望结果
+      description: 写明修订后需要达到的可检查结果
+    validations:
+      required: true
+  - type: input
+    id: owner
+    attributes:
+      label: 主编辑
+      placeholder: 团队成员
+    validations:
+      required: false
+  - type: input
+    id: reviewer
+    attributes:
+      label: 评审人
+      placeholder: 与主编辑不同的成员
+    validations:
+      required: false
