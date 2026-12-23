@@ -1,0 +1,20 @@
+# Microsoft Office temporary files
+~$*.docx
+~$*.doc
+~$*.xlsx
+~$*.pptx
+
+# LibreOffice temporary files
+.~lock.*
+
+# Converted preview files
+*.pdf
+*.png
+*.jpg
+*.jpeg
+
+# Local tooling
+node_modules/
+__pycache__/
+.DS_Store
+Thumbs.db
