@@ -1,0 +1,35 @@
+{
+  "fixtures": {
+    "normalization_source.mp4": {
+      "fileSize": 1429267,
+      "sha256": "e0101ce2aa4ebf15f573bbe3c3afed8564590fd432cb893be1fc180118d81afe",
+      "spec": {
+        "audioCodec": "aac",
+        "audioStartSeconds": 0.227,
+        "durationSeconds": 3.013,
+        "expectedKind": "NORMALIZATION_SOURCE",
+        "frameRate": "25/1",
+        "height": 720,
+        "sampleRate": 44100,
+        "videoCodec": "h264",
+        "width": 1280
+      }
+    },
+    "sync_markers.mp4": {
+      "fileSize": 36366,
+      "sha256": "4851a327093fe71ff80ef1cea4b0b0af05598a50cb9d2ff61f61a611b080b552",
+      "spec": {
+        "audioCodec": "aac",
+        "audioStartSeconds": 0.0,
+        "durationSeconds": 8.0,
+        "expectedKind": "SYNC_MARKERS",
+        "frameRate": "30/1",
+        "height": 1280,
+        "sampleRate": 48000,
+        "videoCodec": "h264",
+        "width": 720
+      }
+    }
+  },
+  "schemaVersion": "1.0.0"
+}
