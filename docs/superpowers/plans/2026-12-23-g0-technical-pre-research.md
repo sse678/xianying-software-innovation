@@ -6,7 +6,7 @@
 
 **架构：** 在一个 Android G0 实验应用内放置最小模型推理、检索和渲染入口，使用独立的 `tools/g0` 证据脚本统一计算指标和检查通过条件。实验应用只验证高风险技术，不实现完整六页面产品。模型、私人素材和原始媒体证据不直接进入普通 Git，仓库保存清单、哈希、脚本和脱敏汇总。
 
-**技术栈：** Kotlin 2.0.21、Android Gradle Plugin 8.7.3、Gradle 8.9、JDK 17、compileSdk 35、targetSdk 34、minSdk 29、ONNX Runtime Android 1.20.0、Media3 1.5.1、Room、WorkManager、Python 3 标准库、测试主机上的 ffprobe 和 ffmpeg。
+**技术栈：** Kotlin 2.0.21、Android Gradle Plugin 8.7.3、Gradle 8.9、JDK 17、compileSdk 35、targetSdk 34、minSdk 29、ONNX Runtime Android 1.20.0、Media3 1.5.1、Room、WorkManager、Python 3、`jsonschema==4.23.0`、测试主机上的 ffprobe 和 ffmpeg。
 
 **设计依据：** `Software Framework Design.docx` BFD v1.0 与 `软件设计清单.docx` DCL v1.0。
 
@@ -39,22 +39,33 @@
 ### 任务 1：建立 G0 证据格式与百分位计算器
 
 **文件：**
+- 新建：`tools/g0/requirements.txt`
 - 新建：`tools/g0/evidence_schema.json`
 - 新建：`tools/g0/summarize_evidence.py`
 - 测试：`tools/g0/test_summarize_evidence.py`
+- 新建：`tools/g0/testdata/valid_measurements.jsonl`
 - 新建：`evidence/g0/README.md`
+- 修改：`.gitignore`
 
 **接口：**
 - 输入为UTF-8 JSONL，每行一条测量记录。
-- 输出函数为 `summarize(records: list[dict]) -> dict`。
+- `evidence_schema.json` 使用JSON Schema Draft 2020-12，固定 `schemaVersion` 为 `1.0.0`，并设置 `additionalProperties=false`。
+- 输出函数为 `summarize_jsonl(text: str) -> dict`。不接受人工填写的P95记录，只接受原始样本。
 - 命令为 `python tools/g0/summarize_evidence.py <input.jsonl>`。
+- P50、P95、最大值只对 `metricType=latency` 或 `metricType=offset` 的成功样本计算。速率和计数输出成功数、失败数、最小值和均值；布尔指标输出真假数量和成功率。
 - P95采用最近秩法：排序后取排名 `ceil(0.95 * n)`，排名从1开始。
 
 - [ ] **步骤 1：先写失败测试。**
 
-测试必填字段 `runId`、`gate`、`deviceSlot`、`buildSha`、`modelSha`、`corpusSha`、`thermalState`、`cacheState`、`caseId`、`metric`、`valueMs`、`success`、`errorCode`、`startedAt`、`finishedAt`。
+公共必填字段固定为 `schemaVersion`、`runId`、`sampleIndex`、`gate`、`deviceSlot`、`buildSha`、`appVersion`、`cacheState`、`thermalState`、`caseId`、`metric`、`metricType`、`unit`、`value`、`success`、`errorCode`、`clockSource`、`startedAtUtc`、`finishedAtUtc`。
 
-断言 `[1,2,3,4]` 的P50为2，`[1..100]` 的P95为95；重复样本保留在计数中；设备、构建、模型或语料哈希不一致时校验失败。
+`gate` 取值为 `G0-02` 至 `G0-07`。`deviceSlot` 取值为 `D1`、`D2` 或 `NA`。`metricType` 取值为 `latency`、`offset`、`rate`、`count` 或 `boolean`。`unit` 取值为 `ms`、`items_per_second`、`count` 或 `boolean`。`cacheState` 取值为 `COLD`、`WARM` 或 `NOT_APPLICABLE`。`thermalState` 取值为 `NORMAL`、`WARM`、`THROTTLED` 或 `NOT_APPLICABLE`。
+
+允许为空的追溯字段为 `modelSha`、`corpusSha`、`fixtureSha`、`configSha`、`outputSha`。非空值必须是64位小写十六进制SHA-256。`G0-03` 和 `G0-04` 必须提供模型、语料和配置哈希；`G0-05` 至 `G0-07` 必须提供测试素材、配置和输出哈希。
+
+成功记录的 `value` 必须是合法数值且 `errorCode=null`；失败记录的 `value=null` 且 `errorCode` 必须为非空错误码。布尔值属于 `boolean` 指标，不得作为数字耗时。时间为带 `Z` 的UTC ISO-8601字符串，结束时间不得早于开始时间。`clockSource` 固定记录 `ANDROID_ELAPSED_REALTIME`、`FFPROBE_PTS` 或 `DEVICE_MONOTONIC` 中的实际来源。
+
+断言 `[1,2,3,4]` 的P50为2，`[1..100]` 的P95为95；重复样本保留在计数中。失败样本进入失败统计，不进入成功耗时P50和P95。
 
 - [ ] **步骤 2：运行测试并确认失败。**
 
@@ -62,20 +73,34 @@
 
 预期：因缺少实现而失败。
 
-- [ ] **步骤 3：实现格式校验、最近秩统计和退出码。**
+- [ ] **步骤 3：固定依赖和严格JSON解析。**
 
-有效输入返回退出码0。输出JSON包含 `count`、`successCount`、`failureCount`、`p50Ms`、`p95Ms`、`maxMs` 和 `errors`。
+在 `tools/g0/requirements.txt` 固定 `jsonschema==4.23.0`。解析JSON时用 `parse_constant` 拒绝 `NaN`、`Infinity` 和 `-Infinity`；布尔值不得作为数值；非法JSON不得进入统计。
 
-- [ ] **步骤 4：运行测试并确认通过。**
+- [ ] **步骤 4：实现按维度分组和确定性汇总。**
+
+分组键固定为 `gate`、`deviceSlot`、`buildSha`、`appVersion`、`modelSha`、`corpusSha`、`fixtureSha`、`configSha`、`metric`、`metricType`、`unit`、`cacheState`、`thermalState`。空哈希统一为 `null`。
+
+同一 `runId + metric + sampleIndex` 重复出现时失败。分组按上述键的固定字段顺序排序。每组输出 `key`、`sampleCount`、`successCount`、`failureCount`、`successRatio`、`runIds` 和类型对应的统计值。连续毫秒指标输出 `minMs`、`p50Ms`、`p95Ms`、`maxMs`；速率和计数输出 `min`、`mean`、`max`；布尔输出 `trueCount`、`falseCount`。
+
+输出顶层结构为 `schemaVersion`、`toolVersion`、`inputSha256`、`generatedAtUtc`、`recordCount`、`invalidCount`、`groups` 和 `errors`。`inputSha256` 由原始输入字节计算。
+
+- [ ] **步骤 5：固定退出码和非有限数测试。**
+
+退出码固定为：0表示输入合法且汇总成功；1表示格式、重复样本或完整性校验失败；2表示CLI参数或文件读取失败。失败时不得输出可被误用为通过结果的统计JSON。
+
+补充测试覆盖：混合D1与D2、冷态与热态、不同指标必须分组；`schemaVersion` 缺失或错误失败；`NaN`、`Infinity`、字符串数字、布尔伪装数字、负数耗时、时间倒置、非法枚举、未知字段、重复样本和错误路径全部失败。
+
+- [ ] **步骤 6：运行测试并确认通过。**
 
 运行：`python -m unittest tools/g0/test_summarize_evidence.py -v`
 
 预期：全部测试通过。
 
-- [ ] **步骤 5：提交。**
+- [ ] **步骤 7：提交。**
 
 ```powershell
-git add tools/g0 evidence/g0/README.md
+git add tools/g0 evidence/g0/README.md .gitignore
 git commit -m "feat: add g0 evidence calculator"
 ```
 
