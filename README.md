@@ -13,6 +13,7 @@
 - `models/`：模型清单、Schema和模型资产说明
 - `licenses/`、`notices/`：第三方许可副本、来源署名和衍生品声明
 - `fixtures/g0/`：主机端确定性音画同步与规范化测试素材
+- `android/`：G0 Android实验工程、证据写入器和Gradle Wrapper
 - `CHANGELOG.md`：版本修改记录
 - `CONTRIBUTING.md`：团队分支、提交和评审规范
 - `.githooks/`：提交信息检查钩子

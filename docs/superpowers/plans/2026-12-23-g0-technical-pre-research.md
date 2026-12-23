@@ -215,29 +215,29 @@ git commit -m "test: add g0 device baselines and fixtures"
 - `EvidenceRecorder.start(caseId)` 与 `stop(result)` 以原子方式把JSONL写入应用私有目录。
 - `MainActivity` 只提供G0模型、查询、照片渲染、混剪、替换和证据导出入口。
 
-- [ ] **步骤 1：添加依赖和匿名策略测试。**
+- [x] **步骤 1：添加依赖和匿名策略测试。**
 
 断言包命名空间为 `com.xianying.beta`，minSdk为29，targetSdk为34，compileSdk为35；不引入云SDK和分析SDK；资源中不含学校或成员名称。
 
-- [ ] **步骤 2：运行Gradle测试并确认工程尚未建立。**
+- [x] **步骤 2：运行Gradle测试并确认工程尚未建立。**
 
 运行：`android\gradlew.bat -p android testDebugUnitTest`
 
-- [ ] **步骤 3：创建最小Gradle工程和证据写入器。**
+- [x] **步骤 3：创建最小Gradle工程和证据写入器。**
 
 使用技术栈固定版本。除诊断Activity外不增加Compose业务页面。依赖逐个加入并统一放入version catalog。
 
-- [ ] **步骤 4：测试时间戳单调性和原子行写入。**
+- [x] **步骤 4：测试时间戳单调性和原子行写入。**
 
 未调用 `stop` 时不写记录；正常停止写一条记录；并发写入使用独立运行文件。
 
-- [ ] **步骤 5：运行测试、构建和Lint。**
+- [x] **步骤 5：运行测试、构建和Lint。**
 
 运行：`android\gradlew.bat -p android testDebugUnitTest assembleDebug lintDebug`
 
 预期：退出码为0。
 
-- [ ] **步骤 6：提交。**
+- [x] **步骤 6：提交。**
 
 ```powershell
 git add android

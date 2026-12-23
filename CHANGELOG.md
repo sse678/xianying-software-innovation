@@ -7,6 +7,21 @@
 - 待补充正式参考文献与数据来源。
 - 待根据团队反馈完善各章正文。
 
+## G0 任务4 - 2026-12-23
+
+### 新增
+
+- 新增Kotlin Android G0实验工程，应用命名空间为匿名 `com.xianying.beta`，minSdk 29、targetSdk 34、compileSdk 35。
+- 新增Gradle 8.9 Wrapper、AGP 8.7.3、Kotlin 2.0.21依赖版本目录。
+- 新增单调时钟、原子JSONL证据写入器和最小诊断Activity。
+- 新增单元测试验证停止前不写记录、单调耗时、并发唯一文件、非法生命周期和匿名依赖策略。
+
+### 验证
+
+- `gradlew testDebugUnitTest`、`lintDebug`、`assembleDebug`全部通过。
+- Debug APK生成成功，应用未包含云SDK或分析SDK。
+- Android SDK、Gradle缓存和构建产物保持在Git之外。
+
 ## G0 任务3主机素材 - 2026-12-23
 
 ### 新增
