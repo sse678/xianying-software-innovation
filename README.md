@@ -1,25 +1,31 @@
 # 显影项目策划书
 
-本仓库用于管理全国大学生软件创新大赛 AI+影像方向作品“显影”的策划书文档。
+本仓库用于管理全国大学生软件创新大赛 AI+影像方向作品“显影”的策划书和软件框架设计文档。
 
 ## 仓库文件
 
 - `CST v0.docx`：当前正式策划书成稿
+- `Software Framework Design.docx`：Beta v0 软件框架设计基线
 - `CHANGELOG.md`：版本修改记录
 - `CONTRIBUTING.md`：团队分支、提交和评审规范
 - `.githooks/`：提交信息检查钩子
 - `.github/`：修订任务与合并请求模板
 
-## 当前版本
+## 当前文档
 
 - 文件：`CST v0.docx`
 - 版本：CST v0
 - 状态：初版完整稿
 - 内容口径：项目尚未开展实验，研发、测试、试用、进度和预算均按阶段计划撰写
+- 软件框架文件：`Software Framework Design.docx`
+- 软件框架版本：BFD v1.0
+- 软件框架状态：Beta v0 设计基线，性能与效果指标均为待验证目标
 
 ## 文档范围
 
 `CST v0.docx` 包含十章正文、三线表、图位名称、静态目录和页眉页码。参考文献目录暂未填写，正文保留政策与公开数据的引用编号。
+
+`Software Framework Design.docx` 包含十三章软件框架设计，明确产品范围、模块接口、MobileCLIP检索门槛、Media3渲染与音轨、WorkManager恢复、九状态迁移、Android权限矩阵、测试证据、CI发布门和七周范围控制。
 
 ## Git 管理约定
 
