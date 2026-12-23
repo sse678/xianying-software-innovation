@@ -8,6 +8,8 @@
 - `Software Framework Design.docx`：Beta v0 软件框架设计基线
 - `软件设计清单.docx`：Beta v0 软件设计实施优先级
 - `docs/superpowers/plans/2026-12-23-g0-technical-pre-research.md`：G0-01至G0-07详细预研执行计划
+- `tools/g0/`：G0证据契约、汇总器和自动化测试
+- `evidence/g0/`：脱敏证据说明与后续汇总目录
 - `CHANGELOG.md`：版本修改记录
 - `CONTRIBUTING.md`：团队分支、提交和评审规范
 - `.githooks/`：提交信息检查钩子

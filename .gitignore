@@ -16,5 +16,9 @@
 # Local tooling
 node_modules/
 __pycache__/
+.venv/
+.g0deps/
+.pytest_cache/
+.python-version
 .DS_Store
 Thumbs.db

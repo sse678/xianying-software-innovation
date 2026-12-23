@@ -1,0 +1,401 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://xianying.local/schemas/g0-evidence-1.0.0.json",
+  "title": "Xianying G0 measurement record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "runId",
+    "sampleIndex",
+    "gate",
+    "deviceSlot",
+    "buildSha",
+    "appVersion",
+    "cacheState",
+    "thermalState",
+    "caseId",
+    "metric",
+    "metricType",
+    "unit",
+    "value",
+    "success",
+    "errorCode",
+    "clockSource",
+    "startedAtUtc",
+    "finishedAtUtc"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "runId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]{1,64}$"
+    },
+    "sampleIndex": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "gate": {
+      "enum": [
+        "G0-02",
+        "G0-03",
+        "G0-04",
+        "G0-05",
+        "G0-06",
+        "G0-07"
+      ]
+    },
+    "deviceSlot": {
+      "enum": [
+        "D1",
+        "D2",
+        "NA"
+      ]
+    },
+    "buildSha": {
+      "$ref": "#/$defs/sha256"
+    },
+    "appVersion": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "cacheState": {
+      "enum": [
+        "COLD",
+        "WARM",
+        "NOT_APPLICABLE"
+      ]
+    },
+    "thermalState": {
+      "enum": [
+        "NORMAL",
+        "WARM",
+        "THROTTLED",
+        "NOT_APPLICABLE"
+      ]
+    },
+    "caseId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]{1,64}$"
+    },
+    "metric": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,63}$"
+    },
+    "metricType": {
+      "enum": [
+        "latency",
+        "offset",
+        "rate",
+        "count",
+        "boolean"
+      ]
+    },
+    "unit": {
+      "enum": [
+        "ms",
+        "items_per_second",
+        "count",
+        "boolean"
+      ]
+    },
+    "value": {
+      "type": [
+        "number",
+        "boolean",
+        "null"
+      ]
+    },
+    "success": {
+      "type": "boolean"
+    },
+    "errorCode": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[A-Z0-9_.-]{1,64}$"
+    },
+    "clockSource": {
+      "enum": [
+        "ANDROID_ELAPSED_REALTIME",
+        "FFPROBE_PTS",
+        "DEVICE_MONOTONIC"
+      ]
+    },
+    "startedAtUtc": {
+      "$ref": "#/$defs/utcTimestamp"
+    },
+    "finishedAtUtc": {
+      "$ref": "#/$defs/utcTimestamp"
+    },
+    "modelSha": {
+      "$ref": "#/$defs/nullableSha256"
+    },
+    "corpusSha": {
+      "$ref": "#/$defs/nullableSha256"
+    },
+    "fixtureSha": {
+      "$ref": "#/$defs/nullableSha256"
+    },
+    "configSha": {
+      "$ref": "#/$defs/nullableSha256"
+    },
+    "outputSha": {
+      "$ref": "#/$defs/nullableSha256"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "success": {
+            "const": true
+          }
+        },
+        "required": [
+          "success"
+        ]
+      },
+      "then": {
+        "properties": {
+          "errorCode": {
+            "type": "null"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "value": {
+            "type": "null"
+          },
+          "errorCode": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "success": {
+            "const": true
+          },
+          "metricType": {
+            "enum": [
+              "latency",
+              "offset",
+              "rate",
+              "count"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "metricType"
+        ]
+      },
+      "then": {
+        "properties": {
+          "value": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "success": {
+            "const": true
+          },
+          "metricType": {
+            "const": "boolean"
+          }
+        },
+        "required": [
+          "success",
+          "metricType"
+        ]
+      },
+      "then": {
+        "properties": {
+          "value": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "metricType": {
+            "enum": [
+              "latency",
+              "offset"
+            ]
+          }
+        },
+        "required": [
+          "metricType"
+        ]
+      },
+      "then": {
+        "properties": {
+          "unit": {
+            "const": "ms"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "metricType": {
+            "const": "rate"
+          }
+        },
+        "required": [
+          "metricType"
+        ]
+      },
+      "then": {
+        "properties": {
+          "unit": {
+            "const": "items_per_second"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "metricType": {
+            "const": "count"
+          }
+        },
+        "required": [
+          "metricType"
+        ]
+      },
+      "then": {
+        "properties": {
+          "unit": {
+            "const": "count"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "metricType": {
+            "const": "boolean"
+          }
+        },
+        "required": [
+          "metricType"
+        ]
+      },
+      "then": {
+        "properties": {
+          "unit": {
+            "const": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "gate": {
+            "enum": [
+              "G0-03",
+              "G0-04"
+            ]
+          }
+        },
+        "required": [
+          "gate"
+        ]
+      },
+      "then": {
+        "required": [
+          "modelSha",
+          "corpusSha",
+          "configSha"
+        ],
+        "properties": {
+          "modelSha": {
+            "$ref": "#/$defs/sha256"
+          },
+          "corpusSha": {
+            "$ref": "#/$defs/sha256"
+          },
+          "configSha": {
+            "$ref": "#/$defs/sha256"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "gate": {
+            "enum": [
+              "G0-05",
+              "G0-06",
+              "G0-07"
+            ]
+          }
+        },
+        "required": [
+          "gate"
+        ]
+      },
+      "then": {
+        "required": [
+          "fixtureSha",
+          "configSha",
+          "outputSha"
+        ],
+        "properties": {
+          "fixtureSha": {
+            "$ref": "#/$defs/sha256"
+          },
+          "configSha": {
+            "$ref": "#/$defs/sha256"
+          },
+          "outputSha": {
+            "$ref": "#/$defs/sha256"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "nullableSha256": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/sha256"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "utcTimestamp": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$"
+    }
+  }
+}

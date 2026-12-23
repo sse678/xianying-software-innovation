@@ -55,7 +55,7 @@
 - P50、P95、最大值只对 `metricType=latency` 或 `metricType=offset` 的成功样本计算。速率和计数输出成功数、失败数、最小值和均值；布尔指标输出真假数量和成功率。
 - P95采用最近秩法：排序后取排名 `ceil(0.95 * n)`，排名从1开始。
 
-- [ ] **步骤 1：先写失败测试。**
+- [x] **步骤 1：先写失败测试。**
 
 公共必填字段固定为 `schemaVersion`、`runId`、`sampleIndex`、`gate`、`deviceSlot`、`buildSha`、`appVersion`、`cacheState`、`thermalState`、`caseId`、`metric`、`metricType`、`unit`、`value`、`success`、`errorCode`、`clockSource`、`startedAtUtc`、`finishedAtUtc`。
 
@@ -67,17 +67,17 @@
 
 断言 `[1,2,3,4]` 的P50为2，`[1..100]` 的P95为95；重复样本保留在计数中。失败样本进入失败统计，不进入成功耗时P50和P95。
 
-- [ ] **步骤 2：运行测试并确认失败。**
+- [x] **步骤 2：运行测试并确认失败。**
 
 运行：`python -m unittest tools/g0/test_summarize_evidence.py -v`
 
 预期：因缺少实现而失败。
 
-- [ ] **步骤 3：固定依赖和严格JSON解析。**
+- [x] **步骤 3：固定依赖和严格JSON解析。**
 
 在 `tools/g0/requirements.txt` 固定 `jsonschema==4.23.0`。解析JSON时用 `parse_constant` 拒绝 `NaN`、`Infinity` 和 `-Infinity`；布尔值不得作为数值；非法JSON不得进入统计。
 
-- [ ] **步骤 4：实现按维度分组和确定性汇总。**
+- [x] **步骤 4：实现按维度分组和确定性汇总。**
 
 分组键固定为 `gate`、`deviceSlot`、`buildSha`、`appVersion`、`modelSha`、`corpusSha`、`fixtureSha`、`configSha`、`metric`、`metricType`、`unit`、`cacheState`、`thermalState`。空哈希统一为 `null`。
 
@@ -85,19 +85,19 @@
 
 输出顶层结构为 `schemaVersion`、`toolVersion`、`inputSha256`、`generatedAtUtc`、`recordCount`、`invalidCount`、`groups` 和 `errors`。`inputSha256` 由原始输入字节计算。
 
-- [ ] **步骤 5：固定退出码和非有限数测试。**
+- [x] **步骤 5：固定退出码和非有限数测试。**
 
 退出码固定为：0表示输入合法且汇总成功；1表示格式、重复样本或完整性校验失败；2表示CLI参数或文件读取失败。失败时不得输出可被误用为通过结果的统计JSON。
 
 补充测试覆盖：混合D1与D2、冷态与热态、不同指标必须分组；`schemaVersion` 缺失或错误失败；`NaN`、`Infinity`、字符串数字、布尔伪装数字、负数耗时、时间倒置、非法枚举、未知字段、重复样本和错误路径全部失败。
 
-- [ ] **步骤 6：运行测试并确认通过。**
+- [x] **步骤 6：运行测试并确认通过。**
 
 运行：`python -m unittest tools/g0/test_summarize_evidence.py -v`
 
 预期：全部测试通过。
 
-- [ ] **步骤 7：提交。**
+- [x] **步骤 7：提交。**
 
 ```powershell
 git add tools/g0 evidence/g0/README.md .gitignore
