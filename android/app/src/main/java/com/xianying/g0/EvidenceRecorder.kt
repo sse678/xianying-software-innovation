@@ -111,6 +111,7 @@ class EvidenceRecorder(
                 "value must be finite"
             }
         }
+        if (!result.success) return null
         return if (result.metricType == "latency" || result.metricType == "offset") {
             durationMs
         } else {

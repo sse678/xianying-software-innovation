@@ -33,27 +33,47 @@ class QueryBenchmark(
         topK: Int = 12,
     ): QueryBenchmarkOutcome {
         recorder.start(caseId)
-        val queryVector = when (mode) {
-            QueryMode.DYNAMIC_PROMPT -> provider.embedText(
-                requireNotNull(prompt) { "dynamic mode requires prompt" }
+        try {
+            val queryVector = when (mode) {
+                QueryMode.DYNAMIC_PROMPT -> provider.embedText(
+                    requireNotNull(prompt) { "dynamic mode requires prompt" }
+                )
+                QueryMode.CACHED_PROMPT -> cachedPrompts.lookup(
+                    requireNotNull(themeKey) { "cached mode requires themeKey" }
+                )
+            }
+            val results = WeightedRetriever.retrieve(queryVector, index, topK)
+            val path = recorder.stop(
+                EvidenceResult(
+                    sampleIndex = sampleIndex,
+                    caseId = caseId,
+                    metric = "query.service.latency",
+                    metricType = "latency",
+                    unit = "ms",
+                    value = null,
+                    success = true,
+                    errorCode = null,
+                )
             )
-            QueryMode.CACHED_PROMPT -> cachedPrompts.lookup(
-                requireNotNull(themeKey) { "cached mode requires themeKey" }
-            )
+            return QueryBenchmarkOutcome(mode, queryVector, results, path)
+        } catch (error: Exception) {
+            try {
+                recorder.stop(
+                    EvidenceResult(
+                        sampleIndex = sampleIndex,
+                        caseId = caseId,
+                        metric = "query.service.latency",
+                        metricType = "latency",
+                        unit = "ms",
+                        value = null,
+                        success = false,
+                        errorCode = "QUERY_FAILED",
+                    )
+                )
+            } catch (evidenceError: Exception) {
+                error.addSuppressed(evidenceError)
+            }
+            throw error
         }
-        val results = WeightedRetriever.retrieve(queryVector, index, topK)
-        val path = recorder.stop(
-            EvidenceResult(
-                sampleIndex = sampleIndex,
-                caseId = caseId,
-                metric = "query.service.latency",
-                metricType = "latency",
-                unit = "ms",
-                value = null,
-                success = true,
-                errorCode = null,
-            )
-        )
-        return QueryBenchmarkOutcome(mode, queryVector, results, path)
     }
 }

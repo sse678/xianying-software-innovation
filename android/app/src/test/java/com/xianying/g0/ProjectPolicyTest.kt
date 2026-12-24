@@ -44,4 +44,11 @@ class ProjectPolicyTest {
             assertFalse("forbidden identity field: $forbidden", text.contains(forbidden))
         }
     }
+
+    @Test
+    fun demoDisplaysActualRuntimeImageModelPrecision() {
+        val source = File("src/main/java/com/xianying/g0/MainActivity.kt").readText()
+        assertTrue(source.contains("图像塔：FP32 · 256×256"))
+        assertFalse(source.contains("图像塔：INT8 · 256×256"))
+    }
 }

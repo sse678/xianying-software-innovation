@@ -31,6 +31,17 @@ class MobileClipBenchmarkTest {
         }
     }
 
+    @Test
+    fun closingOneProviderDoesNotCloseSharedOrtEnvironment() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        OnnxMobileClipProvider.fromAssets(context).close()
+
+        OnnxMobileClipProvider.fromAssets(context).use { second ->
+            val embedding = second.embedText("a photo of a student")
+            assertEquals(512, embedding.size)
+        }
+    }
+
     private fun norm(vector: FloatArray): Double =
         sqrt(vector.sumOf { (it * it).toDouble() })
 }

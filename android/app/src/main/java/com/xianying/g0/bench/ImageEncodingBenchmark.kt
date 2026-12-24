@@ -21,24 +21,43 @@ class ImageEncodingBenchmark(
         bitmapLoader: () -> Bitmap,
     ): ImageBenchmarkOutcome {
         recorder.start(caseId)
-        val bitmap = bitmapLoader()
-        val embedding = try {
-            provider.embedImage(bitmap)
-        } finally {
-            bitmap.recycle()
-        }
-        val path = recorder.stop(
-            EvidenceResult(
-                sampleIndex = sampleIndex,
-                caseId = caseId,
-                metric = "image.encode.latency",
-                metricType = "latency",
-                unit = "ms",
-                value = null,
-                success = true,
-                errorCode = null,
+        var bitmap: Bitmap? = null
+        try {
+            bitmap = bitmapLoader()
+            val embedding = provider.embedImage(bitmap)
+            val path = recorder.stop(
+                EvidenceResult(
+                    sampleIndex = sampleIndex,
+                    caseId = caseId,
+                    metric = "image.encode.latency",
+                    metricType = "latency",
+                    unit = "ms",
+                    value = null,
+                    success = true,
+                    errorCode = null,
+                )
             )
-        )
-        return ImageBenchmarkOutcome(embedding, path)
+            return ImageBenchmarkOutcome(embedding, path)
+        } catch (error: Exception) {
+            try {
+                recorder.stop(
+                    EvidenceResult(
+                        sampleIndex = sampleIndex,
+                        caseId = caseId,
+                        metric = "image.encode.latency",
+                        metricType = "latency",
+                        unit = "ms",
+                        value = null,
+                        success = false,
+                        errorCode = "IMAGE_ENCODE_FAILED",
+                    )
+                )
+            } catch (evidenceError: Exception) {
+                error.addSuppressed(evidenceError)
+            }
+            throw error
+        } finally {
+            bitmap?.recycle()
+        }
     }
 }

@@ -54,7 +54,6 @@ class OnnxMobileClipProvider private constructor(
     override fun close() {
         imageSession.close()
         textSession.close()
-        environment.close()
     }
 
     private fun preprocess(bitmap: Bitmap): FloatArray {
@@ -100,19 +99,29 @@ class OnnxMobileClipProvider private constructor(
             }
             val imageBytes = context.assets.open(imageModel).use { it.readBytes() }
             val textBytes = context.assets.open(textModel).use { it.readBytes() }
-            val imageSession = environment.createSession(imageBytes, options)
-            val textSession = environment.createSession(textBytes, options)
-            val tokenizer = context.assets.open(
-                "mobileclip/bpe_simple_vocab_16e6.gzip"
-            ).use { stream ->
-                MobileClipTokenizer(GZIPInputStream(stream), contextLength = 77)
+            var imageSession: OrtSession? = null
+            var textSession: OrtSession? = null
+            try {
+                val tokenizer = context.assets.open(
+                    "mobileclip/bpe_simple_vocab_16e6.gzip"
+                ).use { stream ->
+                    MobileClipTokenizer(GZIPInputStream(stream), contextLength = 77)
+                }
+                imageSession = environment.createSession(imageBytes, options)
+                textSession = environment.createSession(textBytes, options)
+                return OnnxMobileClipProvider(
+                    environment,
+                    imageSession,
+                    textSession,
+                    tokenizer,
+                )
+            } catch (error: Throwable) {
+                textSession?.close()
+                imageSession?.close()
+                throw error
+            } finally {
+                options.close()
             }
-            return OnnxMobileClipProvider(
-                environment,
-                imageSession,
-                textSession,
-                tokenizer,
-            )
         }
     }
 }

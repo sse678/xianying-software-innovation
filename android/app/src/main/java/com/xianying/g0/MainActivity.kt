@@ -44,7 +44,7 @@ class MainActivity : Activity() {
             card().apply {
                 addView(
                     TextView(this@MainActivity).apply {
-                        text = "模型：MobileCLIP-S0\n运行方式：Android端侧 ONNX Runtime\n图像塔：INT8 · 256×256\n文本塔：INT8 · 77 tokens\n网络：不需要"
+                        text = "模型：MobileCLIP-S0\n运行方式：Android端侧 ONNX Runtime\n图像塔：FP32 · 256×256\n文本塔：INT8 · 77 tokens\n网络：不需要"
                         textSize = 17f
                         setTextColor(Color.rgb(35, 48, 66))
                         setLineSpacing(8f, 1f)
@@ -85,21 +85,17 @@ class MainActivity : Activity() {
         runButton.isEnabled = false
         status.text = "正在加载双塔模型并执行端侧推理..."
         executor.execute {
+            var bitmap: Bitmap? = null
             try {
                 val started = System.nanoTime()
-                val bitmap = demoBitmap()
-                val (text, image, providerLoadAndInference) =
+                val demoImage = demoBitmap()
+                bitmap = demoImage
+                val (text, image) =
                     OnnxMobileClipProvider.fromAssets(applicationContext).use { provider ->
-                        val loadStarted = System.nanoTime()
                         val textVector = provider.embedText("a photo of a sunset")
-                        val imageVector = provider.embedImage(bitmap)
-                        Triple(
-                            textVector,
-                            imageVector,
-                            (System.nanoTime() - loadStarted) / 1_000_000.0,
-                        )
+                        val imageVector = provider.embedImage(demoImage)
+                        textVector to imageVector
                     }
-                bitmap.recycle()
                 val cosine = cosine(text, image)
                 val elapsed = (System.nanoTime() - started) / 1_000_000.0
                 mainHandler.post {
@@ -116,6 +112,8 @@ class MainActivity : Activity() {
                     status.text = "模型运行失败：${error.javaClass.simpleName}"
                     runButton.isEnabled = true
                 }
+            } finally {
+                bitmap?.recycle()
             }
         }
     }
