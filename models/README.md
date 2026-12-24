@@ -9,13 +9,17 @@
 - 模型仓库修订：`71aa3e13dda93115871afbd017336535ba29886c`
 - 官方实现修订：`48faa0fea4b08d74188b3841771aca6ff2c92852`
 - 当前清单：`local-manifest.json`
-- 运行时资产：`mobileclip_s0_image_int8.onnx`
+- 运行时图像塔：`mobileclip_s0_image_fp32.onnx`
+- 运行时文本塔：`mobileclip_s0_text_int8.onnx`
+- 预研失败资产：`mobileclip_s0_image_int8.onnx`，真实图片平均余弦约0.388，不进入运行时默认路径
 - 权重许可：Apple Machine Learning Research Model License
 - 批准范围：仅限非商业学术研究与竞赛Beta测试，不得用于商业产品或服务
 
 ## 本地生成与校验
 
 模型权重保存在仓库之外的本地缓存目录。G0-03取得真机结果前，当前量化模型只视为可运行候选资产，不作为效果合格结论。
+
+双塔资产、分词器和缓存提示向量哈希统一记录在 `runtime-assets.json`。Gradle在打包前强制校验图像塔和文本塔SHA-256。
 
 本地校验命令：
 

@@ -10,25 +10,34 @@ research. No retraining or fine-tuning was performed.
 Modifications:
 1. Reparameterized the official inference model using the upstream
    reparameterize_model function.
-2. Exported the image encoder to ONNX opset 17 with a batch dimension.
+2. Exported the image encoder to ONNX opset 17 with a 256x256 input and a
+   dynamic batch dimension, matching the official MobileCLIP-S0 configuration.
 3. During conversion only, replaced the semantically equivalent global
    average pooling in SEBlock with adaptive_avg_pool2d(output_size=1) so
    the ONNX graph uses a static pooling kernel. Upstream source files were
    not modified.
-4. Applied static QDQ quantization with QUInt8 activations and per-channel
-   QUInt8 weights using official repository images as calibration inputs.
+4. Exported the text encoder to ONNX opset 17 with input length 77 and a
+   dynamic batch dimension.
+5. Applied static QDQ quantization with QUInt8 activations and per-channel
+   QUInt8 weights using official repository images and representative text
+   prompts as calibration inputs.
 
-Generated runtime asset:
-File: mobileclip_s0_image_int8.onnx
-Size: 12619531 bytes
-SHA-256: 900318cca045eab052a94edff2361751ece5f400d597cf6c867caca98eabc232
+Generated runtime assets:
+- mobileclip_s0_image_int8.onnx
+  Size: 12619542 bytes
+  SHA-256: 28e5f6d9d1b0bc9aa37addfa2cc0d681e991034ee346e5c3bab28276e60cf232
+- mobileclip_s0_text_int8.onnx
+  Size: 43085558 bytes
+  SHA-256: 51872c212858d60ddaa56de0151774a4f0c96b161c54e359774d02176d73ec2b
 
 Host conversion checks:
 - PyTorch and ONNX float32 outputs have cosine similarity greater than 0.999999.
-- Float32 and INT8 ONNX outputs both execute and return shape [1, 512].
-- The random-tensor float32/INT8 cosine check was approximately 0.177. This
-  check only demonstrates that the quantized graph executes. It is not a
-  model quality result for real photos.
+- Image float32 and INT8 ONNX outputs both execute and return shape [1, 512].
+- Text float32 and INT8 ONNX outputs both execute and return shape [1, 512].
+- The random-image float32/INT8 cosine check was approximately 0.208.
+- The sample-text float32/INT8 cosine check was approximately 0.605.
+- These conversion checks only demonstrate that quantized graphs execute.
+  They are not model quality results for real photos.
 - Image encoding speed, quantization degradation and device compatibility
   remain unverified and must be evaluated by G0-03 on D1 and D2.
 

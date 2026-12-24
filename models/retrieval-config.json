@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "1.0.0",
+  "semanticWeight": 0.65,
+  "timeWeight": 0.2,
+  "qualityWeight": 0.15,
+  "candidateLimit": 200,
+  "mmrLambda": 0.7,
+  "topK": 12,
+  "performanceAssetCount": 520,
+  "performanceRecordCount": 10000,
+  "shuffleSeed": 20261223
+}

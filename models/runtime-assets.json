@@ -1,0 +1,61 @@
+{
+  "schemaVersion": "1.0.0",
+  "modelName": "MobileCLIP-S0",
+  "sourceRevision": "71aa3e13dda93115871afbd017336535ba29886c",
+  "licenseReviewId": "G0-MCLIP-S0-20261223-01",
+  "configSha256": "a0fee473a886cf1a004fbf02bbad002e241ce14fe73e65df5123f3f685768593",
+  "assets": {
+    "imageInt8": {
+      "fileName": "mobileclip_s0_image_int8.onnx",
+      "fileSize": 12619542,
+      "sha256": "28e5f6d9d1b0bc9aa37addfa2cc0d681e991034ee346e5c3bab28276e60cf232",
+      "inputName": "pixel_values",
+      "outputName": "image_embeddings",
+      "inputShape": [
+        1,
+        3,
+        256,
+        256
+      ],
+      "outputDimension": 512
+    },
+    "imageFp32": {
+      "fileName": "mobileclip_s0_image_fp32.onnx",
+      "fileSize": 45577501,
+      "sha256": "2b495164886b9074a922bff814d23af0aec019b95cfc823f700d5d7291992bd2",
+      "inputName": "pixel_values",
+      "outputName": "image_embeddings",
+      "inputShape": [
+        1,
+        3,
+        256,
+        256
+      ],
+      "outputDimension": 512,
+      "runtimePreferred": true,
+      "qualityNote": "INT8 image tower failed real-image cosine quality gate"
+    },
+    "textInt8": {
+      "fileName": "mobileclip_s0_text_int8.onnx",
+      "fileSize": 43085558,
+      "sha256": "51872c212858d60ddaa56de0151774a4f0c96b161c54e359774d02176d73ec2b",
+      "inputName": "input_ids",
+      "outputName": "text_embeddings",
+      "inputShape": [
+        1,
+        77
+      ],
+      "outputDimension": 512
+    },
+    "tokenizer": {
+      "fileName": "bpe_simple_vocab_16e6.gzip",
+      "fileSize": 1356917,
+      "sha256": "924691ac288e54409236115652ad4aa250f48203de50a9e4722a6ecd48d6804a"
+    },
+    "promptVectors": {
+      "fileName": "prompt_vectors.json",
+      "fileSize": 62035,
+      "sha256": "89285e870f211b28c4f17c7a5610bb7b544c0c61492bd1c24e530b1cbf46a0f5"
+    }
+  }
+}

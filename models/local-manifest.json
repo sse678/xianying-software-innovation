@@ -1,10 +1,10 @@
 {
   "schemaVersion": "1.0.0",
   "name": "MobileCLIP-S0",
-  "version": "mobileclip-s0-image-onnx-int8-qdq-v1",
+  "version": "mobileclip-s0-dual-tower-onnx-int8-qdq-v2",
   "fileName": "mobileclip_s0_image_int8.onnx",
-  "fileSize": 12619531,
-  "sha256": "900318cca045eab052a94edff2361751ece5f400d597cf6c867caca98eabc232",
+  "fileSize": 12619542,
+  "sha256": "28e5f6d9d1b0bc9aa37addfa2cc0d681e991034ee346e5c3bab28276e60cf232",
   "sourceUrl": "https://huggingface.co/apple/MobileCLIP-S0",
   "sourceRevision": "71aa3e13dda93115871afbd017336535ba29886c",
   "retrievedAtUtc": "2026-12-23T21:05:00.000Z",
@@ -12,7 +12,7 @@
   "weightLicense": "Apple Machine Learning Research Model License",
   "dataLicense": "NOT_DISTRIBUTED",
   "dataIncluded": false,
-  "preprocessVersion": "mobileclip-s0-224-uint8-qdq-v1",
+  "preprocessVersion": "mobileclip-s0-256-uint8-qdq-v2",
   "derivativeType": "ONNX_CONVERSION_INT8_QUANTIZATION",
   "useScope": "NON_COMMERCIAL_ACADEMIC_RESEARCH",
   "licenseReview": {
@@ -50,14 +50,14 @@
     {
       "role": "SOURCE_NOTICE",
       "path": "notices/MobileCLIP-Source-Notice.txt",
-      "fileSize": 988,
-      "sha256": "3a9820bb8761a75cab9a190aa3fac8ad8e305ff2a3a802fb97e66468232f5f83"
+      "fileSize": 1223,
+      "sha256": "904ce7a0728947bfc4338710a013c987059aabf2cc0a266728576d75ccced533"
     },
     {
       "role": "DERIVATIVE_NOTICE",
       "path": "notices/MobileCLIP-ONNX-Derivative-Notice.txt",
-      "fileSize": 1694,
-      "sha256": "cb63e96c335c2d0d319cd4bd4792a37efcae80e89e09ea92751a817bcbc4f9bc"
+      "fileSize": 2204,
+      "sha256": "4110d20a5ebdca3500a55b9d0cbdfa814537c1615088f9959d17db24203c346a"
     }
   ]
 }

@@ -1,0 +1,124 @@
+package com.xianying.g0.model
+
+import android.content.Context
+import android.graphics.Bitmap
+import ai.onnxruntime.OnnxTensor
+import ai.onnxruntime.OrtEnvironment
+import ai.onnxruntime.OrtSession
+import java.io.Closeable
+import java.nio.FloatBuffer
+import java.nio.LongBuffer
+import java.util.zip.GZIPInputStream
+import kotlin.math.max
+import kotlin.math.roundToInt
+import kotlin.math.sqrt
+
+class OnnxMobileClipProvider private constructor(
+    private val environment: OrtEnvironment,
+    private val imageSession: OrtSession,
+    private val textSession: OrtSession,
+    private val tokenizer: MobileClipTokenizer,
+) : EmbeddingProvider, Closeable {
+    override fun embedImage(bitmap: Bitmap): FloatArray {
+        val input = preprocess(bitmap)
+        OnnxTensor.createTensor(
+            environment,
+            FloatBuffer.wrap(input),
+            longArrayOf(1, 3, 256, 256),
+        ).use { tensor ->
+            imageSession.run(mapOf("pixel_values" to tensor)).use { result ->
+                val output = (result.get(0) as OnnxTensor).value as Array<*>
+                val values = (output[0] as FloatArray)
+                require(values.size == EMBEDDING_DIMENSION) { "unexpected image embedding size" }
+                return normalize(values)
+            }
+        }
+    }
+
+    override fun embedText(prompt: String): FloatArray {
+        val tokens = tokenizer.encode(prompt)
+        OnnxTensor.createTensor(
+            environment,
+            LongBuffer.wrap(tokens),
+            longArrayOf(1, 77),
+        ).use { tensor ->
+            textSession.run(mapOf("input_ids" to tensor)).use { result ->
+                val output = (result.get(0) as OnnxTensor).value as Array<*>
+                val values = (output[0] as FloatArray)
+                require(values.size == EMBEDDING_DIMENSION) { "unexpected text embedding size" }
+                return normalize(values)
+            }
+        }
+    }
+
+    override fun close() {
+        imageSession.close()
+        textSession.close()
+        environment.close()
+    }
+
+    private fun preprocess(bitmap: Bitmap): FloatArray {
+        require(bitmap.width > 0 && bitmap.height > 0) { "bitmap is empty" }
+        val scale = max(256f / bitmap.width, 256f / bitmap.height)
+        val scaledWidth = (bitmap.width * scale).roundToInt().coerceAtLeast(256)
+        val scaledHeight = (bitmap.height * scale).roundToInt().coerceAtLeast(256)
+        val scaled = Bitmap.createScaledBitmap(bitmap, scaledWidth, scaledHeight, true)
+        val cropped = Bitmap.createBitmap(
+            scaled,
+            (scaledWidth - 256) / 2,
+            (scaledHeight - 256) / 2,
+            256,
+            256,
+        )
+        val pixels = IntArray(256 * 256)
+        cropped.getPixels(pixels, 0, 256, 0, 0, 256, 256)
+        val result = FloatArray(3 * 256 * 256)
+        val plane = 256 * 256
+        pixels.forEachIndexed { index, color ->
+            result[index] = ((color shr 16) and 0xFF) / 255f
+            result[plane + index] = ((color shr 8) and 0xFF) / 255f
+            result[2 * plane + index] = (color and 0xFF) / 255f
+        }
+        if (cropped !== scaled) cropped.recycle()
+        if (scaled !== bitmap) scaled.recycle()
+        return result
+    }
+
+    companion object {
+        const val EMBEDDING_DIMENSION = 512
+
+        fun fromAssets(
+            context: Context,
+            imageModel: String = "mobileclip/mobileclip_s0_image_fp32.onnx",
+            textModel: String = "mobileclip/mobileclip_s0_text_int8.onnx",
+        ): OnnxMobileClipProvider {
+            val environment = OrtEnvironment.getEnvironment()
+            val options = OrtSession.SessionOptions().apply {
+                setIntraOpNumThreads(1)
+                setInterOpNumThreads(1)
+                setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
+            }
+            val imageBytes = context.assets.open(imageModel).use { it.readBytes() }
+            val textBytes = context.assets.open(textModel).use { it.readBytes() }
+            val imageSession = environment.createSession(imageBytes, options)
+            val textSession = environment.createSession(textBytes, options)
+            val tokenizer = context.assets.open(
+                "mobileclip/bpe_simple_vocab_16e6.gzip"
+            ).use { stream ->
+                MobileClipTokenizer(GZIPInputStream(stream), contextLength = 77)
+            }
+            return OnnxMobileClipProvider(
+                environment,
+                imageSession,
+                textSession,
+                tokenizer,
+            )
+        }
+    }
+}
+
+private fun normalize(values: FloatArray): FloatArray {
+    val norm = sqrt(values.sumOf { (it * it).toDouble() })
+    require(norm.isFinite() && norm > 1e-12) { "embedding norm is invalid" }
+    return FloatArray(values.size) { (values[it] / norm).toFloat() }
+}

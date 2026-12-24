@@ -18,5 +18,11 @@ licenses/Apple-ML-Research-Model-License.txt.
 The upstream training data is not included, copied, or redistributed in this
 repository or Beta package.
 
+The CLIP BPE vocabulary asset is sourced from open_clip:
+https://github.com/mlfoundations/open_clip
+Package version: 2.32.0
+Asset: bpe_simple_vocab_16e6.txt.gz
+SHA-256: 924691ac288e54409236115652ad4aa250f48203de50a9e4722a6ecd48d6804a
+
 Apple and MobileCLIP names are used only for attribution. Their use does not
 state or imply endorsement of this derivative project.
