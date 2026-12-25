@@ -30,3 +30,6 @@ android/**/build/
 android/local.properties
 .DS_Store
 Thumbs.db
+# Local Gradle probe and cache-avoid experiments
+gradle_probe.log
+.gradle-cache-avoid/
