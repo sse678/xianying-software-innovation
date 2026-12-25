@@ -2,6 +2,7 @@ package com.xianying.beta
 
 import android.content.Context
 import android.net.Uri
+import android.util.Log
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.work.ListenableWorker
@@ -50,10 +51,15 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class BetaE2ETest {
 
+    companion object {
+        private const val TAG = "BetaE2ETest"
+    }
+
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private lateinit var db: XianyingDatabase
     private lateinit var workDir: File
     private val inserted = mutableListOf<Uri>()
+    private var preexistingFiles: Map<String, Set<String>> = emptyMap()
 
     /** WorkManager 的同步替身：只记录调度请求，Worker 由测试显式同步执行。 */
     private class DirectScheduler : TaskScheduler {
@@ -82,7 +88,7 @@ class BetaE2ETest {
         db = XianyingDatabase.getInstance(context)
         db.clearAllTables()
         workDir = File(context.cacheDir, "beta-e2e-test").apply { mkdirs() }
-        File(context.filesDir, "clips").listFiles()?.forEach { it.delete() }
+        preexistingFiles = snapshotDirFiles()
         // 12 张照片按 6 组分散在 2026-12 的不同日期，保证事件多样性（同事件 <=3）。
         val days = listOf(1, 2, 5, 6, 10, 11, 15, 16, 20, 21, 25, 26)
         days.forEachIndexed { index, day ->
@@ -110,13 +116,28 @@ class BetaE2ETest {
 
     @After
     fun tearDown() = runBlocking {
-        inserted.forEach { BetaFixtures.deleteQuietly(context, it) }
+        val cleanupFailed = inserted.count { !BetaFixtures.deleteQuietly(context, it) }
         provider?.close()
         provider = null
         db.clearAllTables()
-        File(context.filesDir, "clips").listFiles()?.forEach { it.delete() }
-        File(context.filesDir, "exports").listFiles()?.forEach { it.delete() }
+        deleteFilesCreatedSince(preexistingFiles)
         workDir.deleteRecursively()
+        assertEquals("MediaStore fixture cleanup failed", 0, cleanupFailed)
+    }
+
+    private fun snapshotDirFiles(): Map<String, Set<String>> {
+        return listOf("clips", "exports").associateWith { dir ->
+            File(context.filesDir, dir).listFiles().orEmpty().map { it.absolutePath }.toSet()
+        }
+    }
+
+    /** 只删除本测试开始后新产生的文件，保留其他套件在本机落盘的产物。 */
+    private fun deleteFilesCreatedSince(before: Map<String, Set<String>>) {
+        before.forEach { (dir, preexisting) ->
+            File(context.filesDir, dir).listFiles().orEmpty()
+                .filterNot { it.absolutePath in preexisting }
+                .forEach { it.delete() }
+        }
     }
 
     private suspend fun runSyncWorker(): ListenableWorker.Result {
@@ -150,6 +171,7 @@ class BetaE2ETest {
         assertEquals("SEARCHABLE", status.state)
         assertTrue("indexed=${status.indexed}", status.indexed >= 12)
         assertEquals(0, status.failed)
+        Log.i(TAG, "sync indexed=${status.indexed} failed=${status.failed} total=${status.total}")
 
         // 2. 意图 -> 修订：真实检索/锚点/叙事/校验，字幕带 CONFIRMED 证据。
         val outcome = createPlan.create("2026年12月朋友旅行温暖回顾")
@@ -157,6 +179,11 @@ class BetaE2ETest {
         val created = outcome as PlanOutcome.Created
         val projectId = created.projectId
         val shots = created.edl.shots
+        Log.i(
+            TAG,
+            "plan shots=${shots.size} events=${query.events().size} " +
+                "dates=[${db.assetDao().all().map { it.dateMs }.distinct().sorted().joinToString() }]",
+        )
         assertTrue("shots=${shots.size}", shots.size in 6..12)
         assertTrue(shots.sumOf { it.durationMs } in 25_000L..35_000L)
         shots.forEach { shot ->

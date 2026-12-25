@@ -50,8 +50,9 @@ object BetaFixtures {
 
     fun mediaStoreId(uri: Uri): Long = ContentUris.parseId(uri)
 
-    fun deleteQuietly(context: Context, uri: Uri) {
-        try { context.contentResolver.delete(uri, null, null) } catch (_: Exception) { }
+    /** 返回该行是否删除成功；失败由调用方计数并断言，不再静默吞异常。 */
+    fun deleteQuietly(context: Context, uri: Uri): Boolean {
+        return try { context.contentResolver.delete(uri, null, null) > 0 } catch (_: Exception) { false }
     }
 
     fun assetEntity(

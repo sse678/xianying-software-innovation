@@ -79,6 +79,7 @@
 
 - [x] 步骤 1：本地门禁 `testDebugUnitTest lintDebug assembleDebug` exit 0（2026-12-25：199 tests 0 failures；lint 0 errors；app-debug.apk 产出。修复：media3 @OptIn 标注、SegmentConcatenator 采样标志→codec 标志映射）。复审修复：分段复用改为缓存键白名单校验、回退清理本轮渲染分段、回退原因脱敏（PhotoSegmentRendererTest 10 例）；新增 ssembleDebugAndroidTest exit 0。
 - [x] 步骤 2：真机 androidTest 编写完成（权限矩阵、五检查点强杀恢复、E2E、局部重渲）。已编写并编译：DAO 契约 6 测试、真实 MediaStore 扫描、CP1–CP5 强杀恢复各×3、局部重渲+ASSET_MISSING 脱敏、G0-05 PhotoRenderTest、权限矩阵（最小权限集/授权映射/首组合仅手动入口）、E2E 纵向真链（真实 MediaStore 扫描→规划→渲染导出→有证据字幕编辑→再导出旧成片保留+失败原因码脱敏）；ssembleDebugAndroidTest exit 0；全部真机执行挂起，通过不构成 G0-05 验收。
+- 真机执行编排（设备到位后）：逐套件 run 并即时采集证据，BetaE2ETest 最后执行；权限矩阵三档 API 需在 29/33/34 各一台设备各跑一次才构成完整矩阵覆盖。
 - [ ] 步骤 3：功能冒烟（emulator 经批准安装后执行；否则明确挂起）。当前挂起：无真机/模拟器，未安装未冒烟。
 - [x] 步骤 4：README 修正与原型状态节；所有性能数字标注"待真机验证"（README 新增 Android 原型状态节，真机挂起与 G0-05 阻断如实记录）。
 

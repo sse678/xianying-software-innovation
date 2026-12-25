@@ -48,7 +48,7 @@
 - 架构：domain / data / usecase / ui 四层加 g0 模型适配；UI 只调用用例层（含只读 QueryUseCase），项目状态来自持久化九状态机，界面不持有业务状态。
 - 已实现纵向链：权限授权（API 29/33/34 矩阵、部分照片选择器兜底）→ MediaStore 扫描索引（数据库断点恢复）→ 意图解析 → 检索/锚点/叙事 → EDL 校验与修订持久化 → 手动渲染导出（分段缓存增量重渲，缓存键+大小+SHA-256 校验）→ ExoPlayer 成片播放 → 单镜头替换与有证据字幕编辑（新修订不覆盖旧成片）。
 - 本地门禁（2026-12-25）：`testDebugUnitTest lintDebug assembleDebug assembleDebugAndroidTest` exit 0；JVM 单测 199 个、失败 0；lint 错误 0；产出 `app-debug.apk` 与 `app-debug-androidTest.apk`。
-- 真机验收全部挂起：当前无连接真机；androidTest（DAO 契约、真实 MediaStore 扫描、五检查点强杀恢复、局部重渲、G0-05 渲染、权限矩阵、E2E 纵向真链）已编写并编译通过，设备到位后执行；G0-05 门禁保持阻断，渲染路径未标记验收。
+- 真机验收全部挂起：当前无连接真机；androidTest（DAO 契约、真实 MediaStore 扫描、五检查点强杀恢复、局部重渲、G0-05 渲染、权限矩阵、E2E 纵向真链）已编写并编译通过，设备到位后执行（逐套件 run、即时采集证据、E2E 最后；权限矩阵三档 API 需 29/33/34 各一台设备分别验证）；G0-05 门禁保持阻断，渲染路径未标记验收。
 - 所有性能与效果数字（索引耗时、渲染耗时、局部重渲 10 秒等）均为待真机验证目标，当前没有任何已验证结论。
 - 构建要求：环境变量 `XIANYING_MODEL_DIR` 指向 MobileCLIP-S0 模型目录（构建时 SHA-256 校验），`GRADLE_USER_HOME` 指向 Gradle 缓存；命令 `.\android\gradlew.bat -p android testDebugUnitTest lintDebug assembleDebug`。
 
