@@ -61,11 +61,58 @@ class QueryUseCase(
 
     suspend fun asset(assetId: String): AssetEntity? = assetDao.byIds(listOf(assetId)).firstOrNull()
 
-    /** 替换候选：同事件内 INDEXED 照片（跨事件替换会被同事件≤3 校验拒绝）。 */
+    /** 替换候选：同事件内 INDEXED 照片（保持原有行为，供同事件查询使用）。 */
     suspend fun replacementCandidates(eventId: String?): List<AssetEntity> {
         if (eventId == null) return emptyList()
         return assetDao.all().filter {
             it.eventId == eventId && it.type == "PHOTO" && it.indexState == "INDEXED"
         }.sortedBy { it.dateMs }
+    }
+
+    /**
+     * 镜头替换候选（含跨事件兜底）：
+     * 同事件 INDEXED 照片优先，不足时以全库 INDEXED 照片按「与当前素材拍摄时间接近程度 + 画质分」排序补足；
+     * 排除当前镜头、excludedAssetIds（当前 EDL 其它镜头素材，防 DUPLICATE_ASSET），
+     * 并预排除会触发 EdlValidator EVENT_LIMIT（同事件镜头 >3）的候选。
+     */
+    suspend fun replacementCandidatesForShot(
+        projectId: String,
+        currentAsset: AssetEntity?,
+        excludedAssetIds: Set<String>,
+        limit: Int = 12,
+    ): List<AssetEntity> {
+        val indexedPhotos = assetDao.byIndexState("INDEXED").filter { it.type == "PHOTO" }
+        val currentEventId = currentAsset?.eventId
+        val sameEvent = indexedPhotos
+            .filter { currentEventId != null && it.eventId == currentEventId }
+            .sortedBy { it.dateMs }
+        val fallbackPool = indexedPhotos
+            .filter { currentEventId == null || it.eventId != currentEventId }
+            .sortedWith(
+                compareBy<AssetEntity> {
+                    if (currentAsset == null) Long.MAX_VALUE else kotlin.math.abs(it.dateMs - currentAsset.dateMs)
+                }.thenByDescending { it.qualityScore }.thenBy { it.id },
+            )
+
+        val rev = edlDao.latestRevision(projectId)
+        val edlShots = if (rev > 0) edlDao.shots(projectId, rev) else emptyList()
+        val assetById = assetDao.all().associateBy { it.id }
+        val eventCounts = edlShots
+            .mapNotNull { assetById[it.assetId]?.eventId }
+            .groupingBy { it }
+            .eachCount()
+        fun eventLimitOk(candidate: AssetEntity): Boolean {
+            val eventId = candidate.eventId ?: return true
+            if (currentEventId == eventId) return true // 同事件替换不改变该事件镜头数
+            return (eventCounts[eventId] ?: 0) < 3
+        }
+
+        return chooseReplacementCandidates(
+            currentAsset = currentAsset,
+            sameEvent = sameEvent.filter(::eventLimitOk),
+            fallbackPool = fallbackPool.filter(::eventLimitOk),
+            excludedAssetIds = excludedAssetIds,
+            limit = limit,
+        )
     }
 }
