@@ -6,9 +6,12 @@ import ai.onnxruntime.OnnxTensor
 import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtSession
 import java.io.Closeable
+import java.io.ByteArrayInputStream
 import java.nio.FloatBuffer
 import java.nio.LongBuffer
+import java.security.MessageDigest
 import java.util.zip.GZIPInputStream
+import org.json.JSONObject
 import kotlin.math.max
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
@@ -91,22 +94,27 @@ class OnnxMobileClipProvider private constructor(
             imageModel: String = "mobileclip/mobileclip_s0_image_fp32.onnx",
             textModel: String = "mobileclip/mobileclip_s0_text_int8.onnx",
         ): OnnxMobileClipProvider {
+            val expectedHashes = runtimeAssetHashes(context)
+            val imageBytes = readVerifiedAsset(context, imageModel, expectedHashes)
+            val textBytes = readVerifiedAsset(context, textModel, expectedHashes)
+            val tokenizerBytes = readVerifiedAsset(
+                context,
+                "mobileclip/bpe_simple_vocab_16e6.gzip",
+                expectedHashes,
+            )
             val environment = OrtEnvironment.getEnvironment()
             val options = OrtSession.SessionOptions().apply {
                 setIntraOpNumThreads(1)
                 setInterOpNumThreads(1)
                 setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
             }
-            val imageBytes = context.assets.open(imageModel).use { it.readBytes() }
-            val textBytes = context.assets.open(textModel).use { it.readBytes() }
             var imageSession: OrtSession? = null
             var textSession: OrtSession? = null
             try {
-                val tokenizer = context.assets.open(
-                    "mobileclip/bpe_simple_vocab_16e6.gzip"
-                ).use { stream ->
-                    MobileClipTokenizer(GZIPInputStream(stream), contextLength = 77)
-                }
+                val tokenizer = MobileClipTokenizer(
+                    GZIPInputStream(ByteArrayInputStream(tokenizerBytes)),
+                    contextLength = 77,
+                )
                 imageSession = environment.createSession(imageBytes, options)
                 textSession = environment.createSession(textBytes, options)
                 return OnnxMobileClipProvider(
@@ -123,6 +131,42 @@ class OnnxMobileClipProvider private constructor(
                 options.close()
             }
         }
+
+        private fun runtimeAssetHashes(context: Context): Map<String, String> {
+            val manifest = JSONObject(
+                context.assets.open("mobileclip/runtime-assets.json")
+                    .bufferedReader()
+                    .use { it.readText() },
+            )
+            val assets = manifest.getJSONObject("assets")
+            val hashes = mutableMapOf<String, String>()
+            val keys = assets.keys()
+            while (keys.hasNext()) {
+                val entry = assets.getJSONObject(keys.next())
+                val fileName = entry.optString("fileName")
+                val sha = entry.optString("sha256")
+                if (fileName.isNotEmpty() && sha.matches(Regex("^[0-9a-f]{64}$"))) {
+                    hashes[fileName] = sha
+                }
+            }
+            return hashes
+        }
+
+        private fun readVerifiedAsset(
+            context: Context,
+            assetPath: String,
+            expectedHashes: Map<String, String>,
+        ): ByteArray {
+            val fileName = assetPath.substringAfterLast('/')
+            val expected = expectedHashes[fileName] ?: error("MODEL_ASSET_UNLISTED: $fileName")
+            val bytes = context.assets.open(assetPath).use { it.readBytes() }
+            require(sha256Hex(bytes) == expected) { "MODEL_ASSET_HASH_MISMATCH: $fileName" }
+            return bytes
+        }
+
+        private fun sha256Hex(bytes: ByteArray): String =
+            MessageDigest.getInstance("SHA-256").digest(bytes)
+                .joinToString("") { "%02x".format(it) }
     }
 }
 

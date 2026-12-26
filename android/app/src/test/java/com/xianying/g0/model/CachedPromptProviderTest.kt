@@ -30,4 +30,24 @@ class CachedPromptProviderTest {
             provider.lookup("not_a_supported_theme")
         }
     }
+
+    @Test
+    fun incompleteThemesOrUnsupportedSchemaAreRejected() {
+        val json = File("src/main/assets/mobileclip/prompt_vectors.json").readText()
+        val missingTheme = json.replaceFirst("\"graduation\":{", "\"renamed\":{")
+        assertThrows(IllegalArgumentException::class.java) {
+            CachedPromptProvider.fromJson(missingTheme)
+        }
+        val wrongSchema = json.replace("\"schemaVersion\":\"1.0.0\"", "\"schemaVersion\":\"9.9.9\"")
+        assertThrows(IllegalArgumentException::class.java) {
+            CachedPromptProvider.fromJson(wrongSchema)
+        }
+        val wrongModel = json.replace(
+            "\"modelFile\":\"mobileclip_s0_text_int8.onnx\"",
+            "\"modelFile\":\"unknown.onnx\"",
+        )
+        assertThrows(IllegalArgumentException::class.java) {
+            CachedPromptProvider.fromJson(wrongModel)
+        }
+    }
 }

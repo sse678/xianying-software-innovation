@@ -26,7 +26,22 @@ class CachedPromptProvider private constructor(
     override fun prompt(themeKey: String): String? = entries[themeKey]?.prompt
 
     companion object {
+        private val EXPECTED_THEMES = setOf(
+            "first_experience",
+            "interest_change",
+            "travel",
+            "friendship",
+            "graduation",
+            "campus_life",
+        )
+
         fun fromJson(json: String): CachedPromptProvider {
+            require(Regex(""""schemaVersion"\s*:\s*"1\.0\.0"""").containsMatchIn(json)) {
+                "unsupported cached prompt schemaVersion"
+            }
+            require(Regex(""""modelFile"\s*:\s*"mobileclip_s0_text_int8\.onnx"""").containsMatchIn(json)) {
+                "cached prompt modelFile must be mobileclip_s0_text_int8.onnx"
+            }
             val entryPattern = Regex(
                 """"([a-z_]+)":\{"prompt":"([^"]+)","vector":\[([^\]]+)]}"""
             )
@@ -41,6 +56,9 @@ class CachedPromptProvider private constructor(
                 key to Entry(prompt, vector)
             }
             require(entries.isNotEmpty()) { "no cached prompt vectors found" }
+            require(entries.keys == EXPECTED_THEMES) {
+                "cached prompt themes must be exactly the six supported themes"
+            }
             return CachedPromptProvider(entries)
         }
 

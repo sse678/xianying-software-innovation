@@ -41,6 +41,20 @@ ksp {
 }
 
 val generatedMobileClipAssets = layout.buildDirectory.dir("generated/mobileclipAssets")
+
+fun sha256Hex(file: File): String {
+    val digest = MessageDigest.getInstance("SHA-256")
+    file.inputStream().use { stream ->
+        val buffer = ByteArray(64 * 1024)
+        while (true) {
+            val read = stream.read(buffer)
+            if (read <= 0) break
+            digest.update(buffer, 0, read)
+        }
+    }
+    return digest.digest().joinToString("") { "%02x".format(it) }
+}
+
 val prepareMobileClipAssets = tasks.register("prepareMobileClipAssets") {
     outputs.dir(generatedMobileClipAssets)
     doLast {
@@ -56,21 +70,34 @@ val prepareMobileClipAssets = tasks.register("prepareMobileClipAssets") {
         expected.forEach { (name, expectedSha) ->
             val input = File(source, name)
             require(input.isFile) { "missing model asset: $name" }
-            val digest = MessageDigest.getInstance("SHA-256")
-            input.inputStream().use { stream ->
-                val buffer = ByteArray(64 * 1024)
-                while (true) {
-                    val read = stream.read(buffer)
-                    if (read <= 0) break
-                    digest.update(buffer, 0, read)
-                }
-            }
-            val actualSha = digest.digest().joinToString("") { "%02x".format(it) }
-            require(actualSha == expectedSha) { "model SHA-256 mismatch: $name" }
+            require(sha256Hex(input) == expectedSha) { "model SHA-256 mismatch: $name" }
             input.copyTo(File(target, name), overwrite = true)
         }
-        val runtimeManifest = rootProject.projectDir.parentFile
-            .resolve("models/runtime-assets.json")
+        val staticAssets = mapOf(
+            "bpe_simple_vocab_16e6.gzip" to "924691ac288e54409236115652ad4aa250f48203de50a9e4722a6ecd48d6804a",
+            "prompt_vectors.json" to "89285e870f211b28c4f17c7a5610bb7b544c0c61492bd1c24e530b1cbf46a0f5",
+        )
+        staticAssets.forEach { (name, expectedSha) ->
+            val input = File(projectDir, "src/main/assets/mobileclip/$name")
+            require(input.isFile) { "missing static model asset: $name" }
+            require(sha256Hex(input) == expectedSha) { "static model asset SHA-256 mismatch: $name" }
+        }
+        val legalFiles = mapOf(
+            "licenses/Apple-ML-Research-Model-License.txt" to "d8f5d9dfbdb60dc81b8f1720421699e7811070f0b46f6668f90253d5ac8c0b20",
+            "licenses/MobileCLIP-Code-MIT.txt" to "e7b09f708a137b12d14656d05dce036353b426f53eebd215106738a00a0a9357",
+            "notices/MobileCLIP-Source-Notice.txt" to "904ce7a0728947bfc4338710a013c987059aabf2cc0a266728576d75ccced533",
+            "notices/MobileCLIP-ONNX-Derivative-Notice.txt" to "4110d20a5ebdca3500a55b9d0cbdfa814537c1615088f9959d17db24203c346a",
+        )
+        val repoRoot = rootProject.projectDir.parentFile
+        legalFiles.forEach { (relative, expectedSha) ->
+            val input = File(repoRoot, relative)
+            require(input.isFile) { "missing model license/notice: $relative" }
+            require(sha256Hex(input) == expectedSha) { "model license/notice SHA-256 mismatch: $relative" }
+            val destination = File(target, relative)
+            destination.parentFile.mkdirs()
+            input.copyTo(destination, overwrite = true)
+        }
+        val runtimeManifest = repoRoot.resolve("models/runtime-assets.json")
         require(runtimeManifest.isFile) { "missing models/runtime-assets.json" }
         runtimeManifest.copyTo(File(target, "runtime-assets.json"), overwrite = true)
     }
@@ -78,6 +105,9 @@ val prepareMobileClipAssets = tasks.register("prepareMobileClipAssets") {
 
 android.sourceSets.getByName("main").assets.srcDir(generatedMobileClipAssets)
 tasks.named("preBuild").configure {
+    dependsOn(prepareMobileClipAssets)
+}
+tasks.matching { it.name == "testDebugUnitTest" }.configureEach {
     dependsOn(prepareMobileClipAssets)
 }
 

@@ -174,6 +174,51 @@ class EvidenceRecorderTest {
         assertEquals(1, Files.readAllLines(path).size)
     }
 
+    @Test
+    fun gateSpecificRequiredHashesAreEnforced() {
+        val directory = Files.createTempDirectory("evidence-test")
+        val clock = FakeClock(1_000_000_000L)
+        val wallClock = FakeWallClock(Instant.parse("2026-12-23T10:00:00.000Z"))
+
+        val missingModel = EvidenceRecorder(
+            outputDirectory = directory,
+            runId = "run-001",
+            context = context.copy(modelSha = null),
+            clock = clock,
+            wallClock = wallClock,
+        )
+        missingModel.start("query-hot")
+        assertThrows(IllegalArgumentException::class.java) {
+            missingModel.stop(result("query-hot"))
+        }
+
+        val g07 = context.copy(
+            gate = "G0-07",
+            modelSha = null,
+            corpusSha = null,
+        )
+        val missingFixture = EvidenceRecorder(directory, "run-001", g07, clock, wallClock)
+        missingFixture.start("replacement-0")
+        assertThrows(IllegalArgumentException::class.java) {
+            missingFixture.stop(result("replacement-0"))
+        }
+
+        val withFixture = g07.copy(fixtureSha = "e".repeat(64))
+        val missingOutput = EvidenceRecorder(directory, "run-001", withFixture, clock, wallClock)
+        missingOutput.start("replacement-0")
+        assertThrows(IllegalArgumentException::class.java) {
+            missingOutput.stop(result("replacement-0"))
+        }
+
+        val accepted = EvidenceRecorder(directory, "run-001", withFixture, clock, wallClock)
+        accepted.start("replacement-0")
+        val outputSha = "f".repeat(64)
+        val path = accepted.stop(result("replacement-0").copy(outputSha = outputSha))
+        assertTrue(
+            Files.readAllLines(path).single().contains("\"outputSha\":\"$outputSha\""),
+        )
+    }
+
     private fun recorder(
         directory: Path,
         clock: FakeClock,

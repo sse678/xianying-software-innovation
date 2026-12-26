@@ -164,6 +164,12 @@ class EvidenceRecorder(
                 "outputSha must be 64 lowercase hexadecimal characters"
             }
         }
+        if (context.gate in OUTPUT_SHA_GATES) {
+            val outputSha = result.outputSha ?: context.outputSha
+            require(outputSha != null && outputSha.matches(Regex("[0-9a-f]{64}"))) {
+                "outputSha is required for gate ${context.gate}"
+            }
+        }
     }
 
     private fun validateContext() {
@@ -195,6 +201,18 @@ class EvidenceRecorder(
         require(context.cacheState in CACHE_STATES) { "unsupported cacheState" }
         require(context.thermalState in THERMAL_STATES) { "unsupported thermalState" }
         require(context.clockSource in CLOCK_SOURCES) { "unsupported clockSource" }
+        require(context.gate in GATE_NAMES) { "unsupported gate" }
+        val requiredHashes = REQUIRED_CONTEXT_HASHES.getValue(context.gate)
+        requiredHashes.forEach { field ->
+            val present = when (field) {
+                "modelSha" -> context.modelSha
+                "corpusSha" -> context.corpusSha
+                "fixtureSha" -> context.fixtureSha
+                "configSha" -> context.configSha
+                else -> null
+            }
+            require(present != null) { "$field is required for gate ${context.gate}" }
+        }
         requireSafeString(context.appVersion, "appVersion")
     }
 
@@ -324,5 +342,15 @@ class EvidenceRecorder(
             "FFPROBE_PTS",
             "DEVICE_MONOTONIC",
         )
+        val GATE_NAMES = setOf("G0-02", "G0-03", "G0-04", "G0-05", "G0-06", "G0-07")
+        val REQUIRED_CONTEXT_HASHES = mapOf(
+            "G0-02" to listOf("modelSha", "corpusSha", "configSha"),
+            "G0-03" to listOf("modelSha", "corpusSha", "configSha"),
+            "G0-04" to listOf("modelSha", "corpusSha", "configSha"),
+            "G0-05" to listOf("fixtureSha", "configSha"),
+            "G0-06" to listOf("fixtureSha", "configSha"),
+            "G0-07" to listOf("fixtureSha", "configSha"),
+        )
+        val OUTPUT_SHA_GATES = setOf("G0-05", "G0-06", "G0-07")
     }
 }

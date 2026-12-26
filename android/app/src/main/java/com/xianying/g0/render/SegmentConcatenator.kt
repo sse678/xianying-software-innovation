@@ -10,6 +10,11 @@ import java.nio.ByteBuffer
 /**
  * Sample-level concatenation of rendered clips via MediaMuxer. PTS offsets come
  * from cumulative frame counts so joins stay frame exact without drift.
+ *
+ * Strictness contract (G0-05 / P0-16): non-monotonic source PTS raises
+ * PTS_NON_MONOTONIC instead of being silently rewritten, mismatched segment
+ * track formats raise SEGMENT_FORMAT_MISMATCH, and muxer.stop()/release()
+ * failures propagate so a corrupt MP4 is never reported as success.
  */
 object SegmentConcatenator {
 
@@ -20,9 +25,12 @@ object SegmentConcatenator {
         require(segments.all { it.frameCount > 0 }) { "invalid frame count" }
         val muxer = MediaMuxer(outputFile.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
         var started = false
+        var primaryFailure: Throwable? = null
         try {
             var videoTrack = -1
             var audioTrack = -1
+            var videoFormat: MediaFormat? = null
+            var audioFormat: MediaFormat? = null
             var cumulativeFrames = 0L
             var lastVideoPts = -1L
             var lastAudioPts = -1L
@@ -40,11 +48,23 @@ object SegmentConcatenator {
                         when {
                             mime.startsWith("video/") && extractorVideo < 0 -> {
                                 extractorVideo = i
-                                if (videoTrack < 0) videoTrack = muxer.addTrack(format)
+                                val first = videoFormat
+                                if (first == null) {
+                                    videoFormat = format
+                                    videoTrack = muxer.addTrack(format)
+                                } else if (!sameTrackFormat(first, format)) {
+                                    throw IllegalStateException("SEGMENT_FORMAT_MISMATCH")
+                                }
                             }
                             mime.startsWith("audio/") && extractorAudio < 0 -> {
                                 extractorAudio = i
-                                if (audioTrack < 0) audioTrack = muxer.addTrack(format)
+                                val first = audioFormat
+                                if (first == null) {
+                                    audioFormat = format
+                                    audioTrack = muxer.addTrack(format)
+                                } else if (!sameTrackFormat(first, format)) {
+                                    throw IllegalStateException("SEGMENT_FORMAT_MISMATCH")
+                                }
                             }
                         }
                     }
@@ -65,10 +85,39 @@ object SegmentConcatenator {
                     extractor.release()
                 }
             }
+        } catch (error: Throwable) {
+            primaryFailure = error
+            throw error
         } finally {
-            if (started) runCatching { muxer.stop() }
-            runCatching { muxer.release() }
+            if (started) {
+                try {
+                    muxer.stop()
+                } catch (closeError: Throwable) {
+                    if (primaryFailure != null) primaryFailure.addSuppressed(closeError) else throw closeError
+                }
+            }
+            try {
+                muxer.release()
+            } catch (closeError: Throwable) {
+                if (primaryFailure != null) primaryFailure.addSuppressed(closeError) else throw closeError
+            }
         }
+    }
+
+    private fun sameTrackFormat(expected: MediaFormat, actual: MediaFormat): Boolean {
+        if (expected.getString(MediaFormat.KEY_MIME) != actual.getString(MediaFormat.KEY_MIME)) return false
+        for (key in listOf(
+            MediaFormat.KEY_WIDTH,
+            MediaFormat.KEY_HEIGHT,
+            MediaFormat.KEY_SAMPLE_RATE,
+            MediaFormat.KEY_CHANNEL_COUNT,
+        )) {
+            val expectedHas = expected.containsKey(key)
+            val actualHas = actual.containsKey(key)
+            if (expectedHas != actualHas) return false
+            if (expectedHas && expected.getInteger(key) != actual.getInteger(key)) return false
+        }
+        return true
     }
 
     private fun copyTrack(
@@ -92,8 +141,10 @@ object SegmentConcatenator {
                 extractor.advance()
                 continue
             }
-            var pts = extractor.sampleTime + offsetUs
-            if (pts <= lastPts) pts = lastPts + 1
+            val pts = extractor.sampleTime + offsetUs
+            if (pts <= lastPts) {
+                throw IllegalStateException("PTS_NON_MONOTONIC")
+            }
             val codecFlags = if (sampleFlags and MediaExtractor.SAMPLE_FLAG_SYNC != 0) MediaCodec.BUFFER_FLAG_KEY_FRAME else 0
             info.set(0, size, pts, codecFlags)
             muxer.writeSampleData(muxerTrack, buffer, info)

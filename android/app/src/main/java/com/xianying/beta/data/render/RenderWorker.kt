@@ -176,7 +176,7 @@ class RenderWorker(
                 ?: throw IllegalStateException("OUTPUT_UNREADABLE")
             val totalFrames = shotDurationsMs.sumOf { Math.round(it * SegmentSpec.FPS / 1000.0) }
             val expectedMs = totalFrames * 1000L / SegmentSpec.FPS
-            if (abs(actualMs - expectedMs) > 200) throw IllegalStateException("DURATION_MISMATCH")
+            if (abs(actualMs - expectedMs) > FRAME_TOLERANCE_MS) throw IllegalStateException("DURATION_MISMATCH")
         } finally {
             retriever.release()
         }
@@ -202,6 +202,8 @@ class RenderWorker(
             .joinToString("") { "%02x".format(it) }
 
     companion object {
+        /** One frame at 30 fps: BFD 表7-1 duration tolerance. */
+        const val FRAME_TOLERANCE_MS = 33L
         const val KEY_PROJECT_ID = "projectId"
         const val KEY_REVISION = "revision"
         const val KEY_REASON = "reasonCode"

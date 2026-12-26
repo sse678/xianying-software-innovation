@@ -145,12 +145,12 @@ class PhotoRenderTest {
             val videoDurationUs = videoFormat.getLong(MediaFormat.KEY_DURATION)
             assertTrue(
                 "video duration off: " + videoDurationUs,
-                abs(videoDurationUs - expectedDurationUs) <= 200_000L,
+                abs(videoDurationUs - expectedDurationUs) <= 33_333L,
             )
             val audioDurationUs = audioFormat.getLong(MediaFormat.KEY_DURATION)
             assertTrue(
                 "audio/video duration mismatch: " + audioDurationUs + " vs " + videoDurationUs,
-                abs(audioDurationUs - videoDurationUs) <= 200_000L,
+                abs(audioDurationUs - videoDurationUs) <= 33_333L,
             )
             for (i in 0 until extractor.trackCount) {
                 extractor.selectTrack(i)
