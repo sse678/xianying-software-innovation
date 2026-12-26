@@ -20,5 +20,8 @@ data class SegmentSpec(
         const val AUDIO_SAMPLE_RATE = 48000
         const val MIN_DURATION_MS = 1000L
         const val MAX_DURATION_MS = 8000L
+
+        /** 1 frame at 30fps in microseconds: BFD 表7-1 duration tolerance (≤1 frame). */
+        const val FRAME_TOLERANCE_US = 33_333L
     }
 }

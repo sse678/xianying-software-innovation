@@ -13,7 +13,8 @@ param(
     [int]$MinColdSamples = 1,
     [int]$MinHotSamplesPerMode = 200,
     [int]$MinImageSamples = 100,
-    [int]$MinReplacementSamples = 10
+    [int]$MinReplacementSamples = 10,
+    [int]$MinPhotoSamples = 10
 )
 
 $ErrorActionPreference = "Stop"
@@ -65,7 +66,8 @@ function Measure-EvidenceSamples {
         [int]$MinimumColdSamples = 1,
         [int]$MinimumHotSamplesPerMode = 200,
         [int]$MinimumImageSamples = 100,
-        [int]$MinimumReplacementSamples = 10
+        [int]$MinimumReplacementSamples = 10,
+        [int]$MinimumPhotoSamples = 10
     )
     if ($Mode -eq "mixedRun") {
         $mixedOutput = Join-Path (Join-Path $EvidenceDirectory "g0-06") "mixed-output.mp4"
@@ -148,8 +150,18 @@ function Measure-EvidenceSamples {
         }
         "replacementRun" {
             $replacements = if ($caseCounts.ContainsKey("replacement")) { $caseCounts["replacement"] } else { 0 }
-            if ($replacements -lt $MinReplacementSamples) {
-                throw "replacementRun evidence has $replacements samples, expected at least $MinReplacementSamples"
+            if ($replacements -lt $MinimumReplacementSamples) {
+                throw "replacementRun evidence has $replacements samples, expected at least $MinimumReplacementSamples"
+            }
+        }
+        "photoRun" {
+            $photos = if ($caseCounts.ContainsKey("render")) { $caseCounts["render"] } else { 0 }
+            if ($photos -lt $MinimumPhotoSamples) {
+                throw "photoRun evidence has $photos samples, expected at least $MinimumPhotoSamples"
+            }
+            $films = @(Get-ChildItem -LiteralPath $EvidenceDirectory -Recurse -File -Filter "film-*.mp4")
+            if ($films.Count -lt $MinimumPhotoSamples) {
+                throw "photoRun produced $($films.Count) films, expected at least $MinimumPhotoSamples"
             }
         }
         default {
@@ -264,7 +276,8 @@ if ($MyInvocation.InvocationName -ne '.') {
             -MinimumColdSamples $MinColdSamples `
             -MinimumHotSamplesPerMode $MinHotSamplesPerMode `
             -MinimumImageSamples $MinImageSamples `
-            -MinimumReplacementSamples $MinReplacementSamples
+            -MinimumReplacementSamples $MinReplacementSamples `
+            -MinimumPhotoSamples $MinPhotoSamples
         return [pscustomobject]@{
             mode = $Mode
             testClass = $TestClass
@@ -279,6 +292,7 @@ if ($MyInvocation.InvocationName -ne '.') {
     $runs += Invoke-Benchmark -TestClass "com.xianying.g0.ColdQueryTest" -Mode "coldRun"
     $runs += Invoke-Benchmark -TestClass "com.xianying.g0.HotQueryBenchmarkTest" -Mode "hotRun"
     $runs += Invoke-Benchmark -TestClass "com.xianying.g0.ImageEncodingBenchmarkTest" -Mode "imageRun"
+    $runs += Invoke-Benchmark -TestClass "com.xianying.g0.PhotoRenderTest" -Mode "photoRun"
     $runs += Invoke-Benchmark -TestClass "com.xianying.g0.MixedRenderTest" -Mode "mixedRun"
     $runs += Invoke-Benchmark -TestClass "com.xianying.g0.ReplacementBenchmarkTest" -Mode "replacementRun"
 

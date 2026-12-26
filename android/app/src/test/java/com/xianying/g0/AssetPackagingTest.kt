@@ -7,8 +7,10 @@ import java.io.File
 import java.security.MessageDigest
 
 /**
- * Build-contract test for model license/notice packaging (BFD/许可条件) and
- * static model asset integrity (runtime-assets.json hashes).
+ * Build-contract test for model license/notice packaging (BFD/许可条件),
+ * static model asset integrity, and the pinned runtime-assets.json trust root.
+ * The packaged generated assets are produced by prepareMobileClipAssets, which
+ * is re-run on every testDebugUnitTest (outputs.upToDateWhen { false }).
  */
 class AssetPackagingTest {
     private fun sha256(file: File): String =
@@ -16,7 +18,7 @@ class AssetPackagingTest {
             .joinToString("") { "%02x".format(it) }
 
     @Test
-    fun apkGeneratedAssetsCarryModelLicensesAndNotices() {
+    fun generatedAssetsCarryModelLicensesAndNotices() {
         val generated = File("build/generated/mobileclipAssets/mobileclip")
         val expected = mapOf(
             "licenses/Apple-ML-Research-Model-License.txt" to
@@ -33,25 +35,35 @@ class AssetPackagingTest {
             assertTrue("missing packaged legal asset: $relative", file.isFile)
             assertEquals(expectedSha, sha256(file))
         }
-        assertTrue(
-            "missing packaged runtime-assets.json",
-            File(generated, "runtime-assets.json").isFile,
+    }
+
+    @Test
+    fun runtimeAssetsManifestIsPinnedAndCopiedVerbatim() {
+        val repoManifest = File("../../models/runtime-assets.json")
+        assertTrue("missing models/runtime-assets.json", repoManifest.isFile)
+        assertEquals(
+            "runtime-assets.json pinned hash mismatch",
+            "f1a27967279bf074428cc6f3e5c0b06cb434ed861eca0514c6d770253544ccf5",
+            sha256(repoManifest),
         )
+        val generated = File("build/generated/mobileclipAssets/mobileclip/runtime-assets.json")
+        assertTrue("missing packaged runtime-assets.json", generated.isFile)
+        assertEquals(sha256(repoManifest), sha256(generated))
     }
 
     @Test
     fun staticModelAssetsMatchRuntimeManifestHashes() {
+        val manifestText = File("../../models/runtime-assets.json").readText()
+        val pairs = Regex(
+            "\"fileName\"\\s*:\\s*\"([^\"]+)\"[\\s\\S]*?\"sha256\"\\s*:\\s*\"([0-9a-f]{64})\"",
+        ).findAll(manifestText).associate { it.groupValues[1] to it.groupValues[2] }
+        assertTrue("runtime-assets.json carries no asset hashes", pairs.isNotEmpty())
+
         val assets = File("src/main/assets/mobileclip")
-        val expected = mapOf(
-            "bpe_simple_vocab_16e6.gzip" to
-                "924691ac288e54409236115652ad4aa250f48203de50a9e4722a6ecd48d6804a",
-            "prompt_vectors.json" to
-                "89285e870f211b28c4f17c7a5610bb7b544c0c61492bd1c24e530b1cbf46a0f5",
-        )
-        expected.forEach { (name, expectedSha) ->
+        listOf("bpe_simple_vocab_16e6.gzip", "prompt_vectors.json").forEach { name ->
             val file = File(assets, name)
             assertTrue("missing static model asset: $name", file.isFile)
-            assertEquals(expectedSha, sha256(file))
+            assertEquals("hash mismatch for $name", pairs.getValue(name), sha256(file))
         }
     }
 }

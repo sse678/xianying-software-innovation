@@ -37,16 +37,13 @@ class PermissionMatrixTest {
                 permission("READ_MEDIA_IMAGES"),
                 permission("READ_MEDIA_VIDEO"),
                 permission("READ_MEDIA_VISUAL_USER_SELECTED"),
-                permission("ACCESS_MEDIA_LOCATION"),
             )
             Build.VERSION.SDK_INT >= 33 -> arrayOf(
                 permission("READ_MEDIA_IMAGES"),
                 permission("READ_MEDIA_VIDEO"),
-                permission("ACCESS_MEDIA_LOCATION"),
             )
             else -> arrayOf(
                 permission("READ_EXTERNAL_STORAGE"),
-                permission("ACCESS_MEDIA_LOCATION"),
             )
         }
         assertArrayEquals(expected, requiredPermissions())
@@ -72,10 +69,20 @@ class PermissionMatrixTest {
     }
 
     @Test
-    fun imagesWithoutVideoIsNotFullScope() {
+    fun imagesWithoutVideoMapsToImageOnlyScopeOnApi33Plus() {
         val grants = mapOf(
             permission("READ_MEDIA_IMAGES") to true,
             permission("READ_MEDIA_VIDEO") to false,
+        )
+        val expected = if (Build.VERSION.SDK_INT >= 33) AccessScope.SELECTED else null
+        assertEquals(expected, scopeFromGrants(grants))
+    }
+
+    @Test
+    fun videoOnlyGrantIsNotGrantedPhotoScope() {
+        val grants = mapOf(
+            permission("READ_MEDIA_IMAGES") to false,
+            permission("READ_MEDIA_VIDEO") to true,
         )
         assertNull(scopeFromGrants(grants))
     }

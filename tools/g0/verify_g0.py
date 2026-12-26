@@ -404,7 +404,9 @@ def _check_g0_03(records, policy: dict, collector: IssueCollector):
                 collector.add("INSUFFICIENT_SAMPLES",
                               f"G0-03 image encode samples below {THRESHOLDS['minImageSamplesPerDevice']} for {device}",
                               {"gate": "G0-03", "device": device, "successCount": stats["successCount"]})
-            if stats["p95Ms"] > THRESHOLDS["imageEncodeP95MaxMs"]:
+            # p95Ms is None when every encode sample failed; INSUFFICIENT_SAMPLES
+            # and FAILED_SAMPLES already report that case, so never compare None.
+            if stats["p95Ms"] is not None and stats["p95Ms"] > THRESHOLDS["imageEncodeP95MaxMs"]:
                 collector.add("THRESHOLD_NOT_MET",
                               f"G0-03 image encode P95 above {THRESHOLDS['imageEncodeP95MaxMs']}ms for {device}",
                               {"gate": "G0-03", "device": device, "p95Ms": stats["p95Ms"]})
@@ -412,12 +414,17 @@ def _check_g0_03(records, policy: dict, collector: IssueCollector):
         if not rates:
             collector.add("MISSING_GATE_EVIDENCE", f"G0-03 missing image encode throughput for {device}",
                           {"gate": "G0-03", "device": device})
-        elif _combined(rates)["mean"] < THRESHOLDS["imageEncodeThroughputMin"]:
-            collector.add("THRESHOLD_NOT_MET",
-                          f"G0-03 image encode throughput below {THRESHOLDS['imageEncodeThroughputMin']}/s for {device}",
-                          {"gate": "G0-03", "device": device, "mean": _combined(rates)["mean"]})
+        else:
+            # mean is None when every throughput sample failed (covered by FAILED_SAMPLES).
+            rates_mean = _combined(rates)["mean"]
+            if rates_mean is not None and rates_mean < THRESHOLDS["imageEncodeThroughputMin"]:
+                collector.add("THRESHOLD_NOT_MET",
+                              f"G0-03 image encode throughput below {THRESHOLDS['imageEncodeThroughputMin']}/s for {device}",
+                              {"gate": "G0-03", "device": device, "mean": rates_mean})
         visible = _select(device, None, ("ui.visible",), buckets)
-        if visible and _combined(visible)["p95Ms"] > THRESHOLDS["uiVisibleP95MaxMs"]:
+        visible_p95 = _combined(visible)["p95Ms"]
+        # visible_p95 is None when no visible sample succeeded; never compare None.
+        if visible_p95 is not None and visible_p95 > THRESHOLDS["uiVisibleP95MaxMs"]:
             collector.add("THRESHOLD_NOT_MET", f"G0-03 UI visible P95 above 200ms for {device}",
                           {"gate": "G0-03", "device": device})
         frozen = policy["policy"]
@@ -435,6 +442,7 @@ def _check_g0_03(records, policy: dict, collector: IssueCollector):
                                "successCount": stats["successCount"]})
             elif (frozen != "LIMITED_SEMANTIC"
                   and not (frozen == "CACHED_GO" and mode == "DYNAMIC_PROMPT")
+                  and stats["p95Ms"] is not None
                   and stats["p95Ms"] > THRESHOLDS["hotQueryP95MaxMs"]):
                 collector.add("THRESHOLD_NOT_MET",
                               f"G0-03 {mode} hot query P95 above {THRESHOLDS['hotQueryP95MaxMs']}ms for {device}",
@@ -445,7 +453,7 @@ def _check_g0_03(records, policy: dict, collector: IssueCollector):
         if not cold or cold_stats["successCount"] < THRESHOLDS["minColdSamplesPerDevice"]:
             collector.add("INSUFFICIENT_SAMPLES", f"G0-03 cold samples insufficient for {device}",
                           {"gate": "G0-03", "device": device})
-        elif cold_stats["p95Ms"] > THRESHOLDS["coldQueryP95MaxMs"]:
+        elif cold_stats["p95Ms"] is not None and cold_stats["p95Ms"] > THRESHOLDS["coldQueryP95MaxMs"]:
             collector.add("THRESHOLD_NOT_MET", f"G0-03 cold query P95 above 1500ms for {device}",
                           {"gate": "G0-03", "device": device, "p95Ms": cold_stats["p95Ms"]})
 
@@ -530,7 +538,11 @@ def _check_g0_06(records, collector: IssueCollector) -> bool:
                               f"G0-06 missing {token} sync metric for {device}",
                               {"gate": "G0-06", "device": device, "metric": token})
                 ok = False
-            elif _combined(selected)["p95Ms"] > limit:
+                continue
+            # p95Ms is None when every sample failed: FAILED_SAMPLES already reports the
+            # failure, and a gate with zero successful samples cannot pass.
+            p95 = _combined(selected)["p95Ms"]
+            if p95 is None or p95 > limit:
                 ok = False
     return ok
 
@@ -546,7 +558,7 @@ def _check_g0_07(records, collector: IssueCollector) -> bool:
                           f"G0-07 warm replacement samples below {THRESHOLDS['minReplacementSamplesPerDevice']} for {device}",
                           {"gate": "G0-07", "device": device, "successCount": stats["successCount"]})
             ok = False
-        elif stats["p95Ms"] > THRESHOLDS["replacementWarmP95MaxMs"]:
+        elif stats["p95Ms"] is not None and stats["p95Ms"] > THRESHOLDS["replacementWarmP95MaxMs"]:
             # Threshold breach degrades to RETAIN_PHOTO_ONLY (exit 0), it is not a blocking issue.
             ok = False
     return ok

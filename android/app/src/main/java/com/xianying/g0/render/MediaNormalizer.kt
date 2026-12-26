@@ -249,17 +249,21 @@ object MediaNormalizer {
                 primaryFailure = error
                 throw error
             } finally {
+                var closeFailure: Throwable? = null
                 if (started) {
                     try {
                         decoder.stop()
                     } catch (closeError: Throwable) {
-                        if (primaryFailure != null) primaryFailure.addSuppressed(closeError) else throw closeError
+                        closeFailure = closeError
                     }
                 }
                 try {
                     decoder.release()
                 } catch (closeError: Throwable) {
-                    if (primaryFailure != null) primaryFailure.addSuppressed(closeError) else throw closeError
+                    if (closeFailure == null) closeFailure = closeError else closeFailure.addSuppressed(closeError)
+                }
+                if (closeFailure != null) {
+                    if (primaryFailure != null) primaryFailure.addSuppressed(closeFailure) else throw closeFailure
                 }
             }
         } finally {
@@ -401,17 +405,21 @@ object MediaNormalizer {
             primaryFailure = error
             throw error
         } finally {
+            var closeFailure: Throwable? = null
             if (started) {
                 try {
                     encoder.stop()
                 } catch (closeError: Throwable) {
-                    if (primaryFailure != null) primaryFailure.addSuppressed(closeError) else throw closeError
+                    closeFailure = closeError
                 }
             }
             try {
                 encoder.release()
             } catch (closeError: Throwable) {
-                if (primaryFailure != null) primaryFailure.addSuppressed(closeError) else throw closeError
+                if (closeFailure == null) closeFailure = closeError else closeFailure.addSuppressed(closeError)
+            }
+            if (closeFailure != null) {
+                if (primaryFailure != null) primaryFailure.addSuppressed(closeFailure) else throw closeFailure
             }
         }
     }
@@ -470,19 +478,27 @@ object MediaNormalizer {
             primaryFailure = error
             throw error
         } finally {
+            var closeFailure: Throwable? = null
             if (muxerStarted) {
                 try {
                     muxer.stop()
                 } catch (closeError: Throwable) {
-                    if (primaryFailure != null) primaryFailure.addSuppressed(closeError) else throw closeError
+                    closeFailure = closeError
                 }
             }
             try {
                 muxer.release()
             } catch (closeError: Throwable) {
-                if (primaryFailure != null) primaryFailure.addSuppressed(closeError) else throw closeError
+                if (closeFailure == null) closeFailure = closeError else closeFailure.addSuppressed(closeError)
             }
-            extractor.release()
+            try {
+                extractor.release()
+            } catch (closeError: Throwable) {
+                if (closeFailure == null) closeFailure = closeError else closeFailure.addSuppressed(closeError)
+            }
+            if (closeFailure != null) {
+                if (primaryFailure != null) primaryFailure.addSuppressed(closeFailure) else throw closeFailure
+            }
         }
     }
 

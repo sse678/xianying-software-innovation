@@ -69,6 +69,9 @@ object SegmentConcatenator {
                         }
                     }
                     check(videoTrack >= 0 && audioTrack >= 0) { "MISSING_TRACK" }
+                    if (extractorVideo < 0 || extractorAudio < 0) {
+                        throw IllegalStateException("MISSING_TRACK")
+                    }
                     if (!started) {
                         muxer.start()
                         started = true
@@ -89,17 +92,21 @@ object SegmentConcatenator {
             primaryFailure = error
             throw error
         } finally {
+            var closeFailure: Throwable? = null
             if (started) {
                 try {
                     muxer.stop()
                 } catch (closeError: Throwable) {
-                    if (primaryFailure != null) primaryFailure.addSuppressed(closeError) else throw closeError
+                    closeFailure = closeError
                 }
             }
             try {
                 muxer.release()
             } catch (closeError: Throwable) {
-                if (primaryFailure != null) primaryFailure.addSuppressed(closeError) else throw closeError
+                if (closeFailure == null) closeFailure = closeError else closeFailure.addSuppressed(closeError)
+            }
+            if (closeFailure != null) {
+                if (primaryFailure != null) primaryFailure.addSuppressed(closeFailure) else throw closeFailure
             }
         }
     }
@@ -117,7 +124,29 @@ object SegmentConcatenator {
             if (expectedHas != actualHas) return false
             if (expectedHas && expected.getInteger(key) != actual.getInteger(key)) return false
         }
+        for (key in listOf("csd-0", "csd-1")) {
+            val expectedBytes = expected.getByteBuffer(key)?.let(::copyBytes)
+            val actualBytes = actual.getByteBuffer(key)?.let(::copyBytes)
+            if ((expectedBytes == null) != (actualBytes == null)) return false
+            if (expectedBytes != null && !expectedBytes.contentEquals(actualBytes)) return false
+        }
+        if (optionalInt(expected, MediaFormat.KEY_FRAME_RATE) != optionalInt(actual, MediaFormat.KEY_FRAME_RATE)) {
+            return false
+        }
+        if (optionalInt(expected, MediaFormat.KEY_AAC_PROFILE) != optionalInt(actual, MediaFormat.KEY_AAC_PROFILE)) {
+            return false
+        }
         return true
+    }
+
+    private fun optionalInt(format: MediaFormat, key: String): Int? =
+        if (format.containsKey(key)) format.getInteger(key) else null
+
+    private fun copyBytes(buffer: ByteBuffer): ByteArray {
+        val duplicate = buffer.duplicate()
+        val bytes = ByteArray(duplicate.remaining())
+        duplicate.get(bytes)
+        return bytes
     }
 
     private fun copyTrack(

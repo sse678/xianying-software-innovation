@@ -211,6 +211,32 @@ try {
     Assert-Fails {
         Measure-EvidenceSamples -EvidenceDirectory $mixedMissing -Mode "mixedRun" -ExpectedHashes $hashes -ExpectedRunId "run-1"
     } "mixedRun without mixed-output.mp4 rejected"
+
+    # 10. photoRun requires 10 render samples and 10 film files
+    $photoDir = New-RunDir "photo"
+    $photoLines = @()
+    for ($i = 0; $i -lt 10; $i++) { $photoLines += (New-Record -RunId "run-1" -CaseId "render-photo-$i" -BuildSha $valid64) }
+    Write-Jsonl -Directory $photoDir -FileName "photo.jsonl" -Lines $photoLines
+    for ($i = 0; $i -lt 10; $i++) {
+        [System.IO.File]::WriteAllBytes((Join-Path $photoDir "film-$i.mp4"), [byte[]](1, 2, 3, 4))
+    }
+    Assert-Passes {
+        Measure-EvidenceSamples -EvidenceDirectory $photoDir -Mode "photoRun" -ExpectedHashes $hashes -ExpectedRunId "run-1"
+    } "photoRun with 10 samples and films accepted"
+    $photoMissingFilms = New-RunDir "photo-missing-films"
+    Write-Jsonl -Directory $photoMissingFilms -FileName "photo.jsonl" -Lines $photoLines
+    [System.IO.File]::WriteAllBytes((Join-Path $photoMissingFilms "film-0.mp4"), [byte[]](1, 2, 3, 4))
+    Assert-Fails {
+        Measure-EvidenceSamples -EvidenceDirectory $photoMissingFilms -Mode "photoRun" -ExpectedHashes $hashes -ExpectedRunId "run-1"
+    } "photoRun with missing films rejected"
+    $photoShort = New-RunDir "photo-short"
+    Write-Jsonl -Directory $photoShort -FileName "photo.jsonl" -Lines @($photoLines[0..8])
+    for ($i = 0; $i -lt 9; $i++) {
+        [System.IO.File]::WriteAllBytes((Join-Path $photoShort "film-$i.mp4"), [byte[]](1, 2, 3, 4))
+    }
+    Assert-Fails {
+        Measure-EvidenceSamples -EvidenceDirectory $photoShort -Mode "photoRun" -ExpectedHashes $hashes -ExpectedRunId "run-1"
+    } "photoRun with 9 samples rejected"
 } finally {
     if (Test-Path -LiteralPath $script:tempRoot) {
         Remove-Item -LiteralPath $script:tempRoot -Recurse -Force -ErrorAction SilentlyContinue

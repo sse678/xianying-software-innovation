@@ -601,5 +601,89 @@ class VerifyG0Tests(unittest.TestCase):
             self.assertIn("INSUFFICIENT_SAMPLES", issue_codes(out))
 
 
+    def test_g0_03_all_failed_image_encode_is_structured_not_gate_error(self):
+        def fail_image_encode(root, _):
+            records = read_gate(root, "G0-03")
+            for item in records:
+                if item["metric"] in ("image.encode.latency", "image.encode.rate"):
+                    item.update({"success": False, "value": None, "errorCode": "ENCODE_FAILED"})
+            for device in ("D1", "D2"):
+                for index in range(3):
+                    records.append(rec(
+                        gate="G0-03", device=device, metric="ui.visible.latency",
+                        metric_type="latency", unit="ms", value=None, cache="WARM",
+                        thermal="NORMAL", case_id="visible-0", index=index,
+                        run_id=f"visible-{device}", success=False,
+                        errorCode="VISIBLE_TIMEOUT",
+                    ))
+            rewrite_gate(root, "G0-03", records)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root, _ = write_fixture(Path(tmp) / "evidence", mutate=fail_image_encode)
+            summary = Path(tmp) / "g0-summary.json"
+            code, out, err = run_cli(root, summary_out=summary)
+            self.assertEqual(code, 1)
+            self.assertIsNone(err)
+            self.assertIsNotNone(out)
+            self.assertEqual(out["status"], "INVALID")
+            self.assertEqual(out["verdict"], "NO_GO")
+            codes = issue_codes(out)
+            self.assertIn("FAILED_SAMPLES", codes)
+            self.assertIn("INSUFFICIENT_SAMPLES", codes)
+            self.assertNotIn("GATE_ERROR", codes)
+            self.assertNotIn("THRESHOLD_NOT_MET", codes)
+            self.assertFalse(summary.exists())
+
+    def test_g0_06_all_failed_sync_is_structured_not_gate_error(self):
+        def fail_sync(root, _):
+            records = read_gate(root, "G0-06")
+            for item in records:
+                item.update({"success": False, "value": None, "errorCode": "SYNC_TIMEOUT"})
+            rewrite_gate(root, "G0-06", records)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root, _ = write_fixture(Path(tmp) / "evidence", mutate=fail_sync)
+            summary = Path(tmp) / "g0-summary.json"
+            code, out, err = run_cli(root, summary_out=summary)
+            self.assertEqual(code, 1)
+            self.assertIsNone(err)
+            self.assertIsNotNone(out)
+            self.assertEqual(out["status"], "INVALID")
+            codes = issue_codes(out)
+            self.assertIn("FAILED_SAMPLES", codes)
+            self.assertNotIn("GATE_ERROR", codes)
+            self.assertNotIn("THRESHOLD_NOT_MET", codes)
+            self.assertFalse(out["gateChecks"]["G0-06"])
+            self.assertEqual(out["retainedScope"], "RETAIN_PHOTO_ONLY")
+            self.assertIn("NO_GO_VIDEO_MIX", out["noGoReasons"])
+            self.assertFalse(summary.exists())
+
+    def test_g0_05_and_g0_07_all_failed_samples_are_structured(self):
+        for gate, metric in (("G0-05", "render.photo.latency"),
+                             ("G0-07", "replace.warm.latency")):
+            with self.subTest(gate=gate):
+                def fail_gate(root, _, gate=gate):
+                    records = read_gate(root, gate)
+                    for item in records:
+                        if item["metric"] == metric:
+                            item.update({"success": False, "value": None,
+                                         "errorCode": "RENDER_FAILED"})
+                    rewrite_gate(root, gate, records)
+
+                with tempfile.TemporaryDirectory() as tmp:
+                    root, _ = write_fixture(Path(tmp) / "evidence", mutate=fail_gate)
+                    summary = Path(tmp) / "g0-summary.json"
+                    code, out, err = run_cli(root, summary_out=summary)
+                    self.assertEqual(code, 1)
+                    self.assertIsNone(err)
+                    self.assertIsNotNone(out)
+                    self.assertEqual(out["status"], "INVALID")
+                    codes = issue_codes(out)
+                    self.assertIn("FAILED_SAMPLES", codes)
+                    self.assertIn("INSUFFICIENT_SAMPLES", codes)
+                    self.assertNotIn("GATE_ERROR", codes)
+                    self.assertFalse(summary.exists())
+
+
 if __name__ == "__main__":
     unittest.main()

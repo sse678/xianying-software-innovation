@@ -1,5 +1,8 @@
 import java.security.MessageDigest
 
+/** Pinned SHA-256 of models/runtime-assets.json (the model hash manifest). */
+val RUNTIME_ASSETS_SHA256 = "f1a27967279bf074428cc6f3e5c0b06cb434ed861eca0514c6d770253544ccf5"
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -57,6 +60,11 @@ fun sha256Hex(file: File): String {
 
 val prepareMobileClipAssets = tasks.register("prepareMobileClipAssets") {
     outputs.dir(generatedMobileClipAssets)
+    outputs.upToDateWhen { false }
+    inputs.property(
+        "xianyingModelDir",
+        providers.environmentVariable("XIANYING_MODEL_DIR").orElse(""),
+    )
     doLast {
         val source = providers.environmentVariable("XIANYING_MODEL_DIR").orNull
             ?: error("XIANYING_MODEL_DIR must point to the checked model asset directory")
@@ -99,6 +107,9 @@ val prepareMobileClipAssets = tasks.register("prepareMobileClipAssets") {
         }
         val runtimeManifest = repoRoot.resolve("models/runtime-assets.json")
         require(runtimeManifest.isFile) { "missing models/runtime-assets.json" }
+        require(sha256Hex(runtimeManifest) == RUNTIME_ASSETS_SHA256) {
+            "runtime-assets.json SHA-256 mismatch"
+        }
         runtimeManifest.copyTo(File(target, "runtime-assets.json"), overwrite = true)
     }
 }
