@@ -95,7 +95,8 @@
 - [x] 步骤 2：`SegmentConcatenator` 不再吞 `muxer.stop()` 异常与改写 PTS，新增 `PTS_NON_MONOTONIC` / `SEGMENT_FORMAT_MISMATCH` 显式失败。
 - [x] 步骤 3：`EvidenceRecorder` 按 gate 强制必填哈希与 `outputSha`；`OnnxMobileClipProvider` 加载前校验模型/分词器 SHA-256；`CachedPromptProvider` 校验 6 主题与 schema/modelFile。
 - [x] 步骤 4：APK 打包 4 份模型许可/署名，静态资产哈希纳入构建校验；`AssetPackagingTest` 契约测试（`app-debug.apk` 已含 `assets/mobileclip/licenses|notices`）。
-- [x] 步骤 5：本地门禁 `testDebugUnitTest lintDebug assembleDebug assembleDebugAndroidTest` exit 0（31 套件/215 tests/0 failures，lint 0 errors）；Python 全量 174 tests OK；真机项全部挂起，状态见 `docs/p0/p0-execution-status.md`。
+- [x] 步骤 5：本地门禁 `testDebugUnitTest lintDebug assembleDebug assembleDebugAndroidTest` exit 0（32 套件/218 tests/0 failures，lint 0 errors）；Python 全量 221 tests OK；PS 断言 29/0；真机项全部挂起，状态见 `docs/p0/p0-execution-status.md`。
+- 第二轮（P0 审查后按优先级修复）：`verify_rendered_video.py` 帧对齐/黑帧/AV 拼接/字幕区间/gate-mode 判据闭合（113 tests）；`PhotoRenderTest` 写 G0-05 证据与成片、PS 增 `photoRun`；移除 `ACCESS_MEDIA_LOCATION`、g0 实验台非导出、`FOREGROUND_SERVICE` 移除；`prepareMobileClipAssets` 强制重跑并固定 `runtime-assets.json` 哈希；`verify_g0.py` None 比较修复；`SegmentConcatenator`/`MediaNormalizer` 严格校验与 release 保证。仍缺项见 `docs/p0/p0-execution-status.md` 第 4 节。
 - [ ] 步骤 6：P0 真机验收（D1/D2、adb、C1 语料未就绪；P0-10/P0-16/P0-18/P0-19 需实机）。
 
 
