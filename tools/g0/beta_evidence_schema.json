@@ -1,0 +1,193 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://xianying.local/schemas/beta-evidence-1.0.0.json",
+  "title": "Xianying Beta measurement record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "runId",
+    "gate",
+    "deviceSlot",
+    "buildSha",
+    "modelSha",
+    "corpusSha",
+    "configSha",
+    "caseId",
+    "metric",
+    "metricType",
+    "unit",
+    "value",
+    "success",
+    "errorCode",
+    "startedAtUtc",
+    "finishedAtUtc",
+    "participantIdHash"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "runId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]{1,64}$"
+    },
+    "gate": {
+      "enum": [
+        "Q0-08",
+        "Q0-09"
+      ]
+    },
+    "deviceSlot": {
+      "enum": [
+        "D1",
+        "D2",
+        "NA"
+      ]
+    },
+    "buildSha": {
+      "$ref": "#/$defs/sha256"
+    },
+    "modelSha": {
+      "$ref": "#/$defs/sha256"
+    },
+    "corpusSha": {
+      "$ref": "#/$defs/sha256"
+    },
+    "configSha": {
+      "$ref": "#/$defs/sha256"
+    },
+    "caseId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]{1,64}$"
+    },
+    "metric": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,63}$"
+    },
+    "metricType": {
+      "enum": [
+        "boolean",
+        "number"
+      ]
+    },
+    "unit": {
+      "enum": [
+        "boolean",
+        "score"
+      ]
+    },
+    "value": {
+      "type": [
+        "boolean",
+        "number"
+      ]
+    },
+    "success": {
+      "type": "boolean"
+    },
+    "errorCode": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "startedAtUtc": {
+      "$ref": "#/$defs/utcTimestamp"
+    },
+    "finishedAtUtc": {
+      "$ref": "#/$defs/utcTimestamp"
+    },
+    "participantIdHash": {
+      "$ref": "#/$defs/nullableSha256"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "metricType": {
+            "const": "boolean"
+          }
+        },
+        "required": [
+          "metricType"
+        ]
+      },
+      "then": {
+        "properties": {
+          "unit": {
+            "const": "boolean"
+          },
+          "value": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "metricType": {
+            "const": "number"
+          }
+        },
+        "required": [
+          "metricType"
+        ]
+      },
+      "then": {
+        "properties": {
+          "unit": {
+            "const": "score"
+          },
+          "value": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "gate": {
+            "const": "Q0-08"
+          }
+        },
+        "required": [
+          "gate"
+        ]
+      },
+      "then": {
+        "required": [
+          "participantIdHash"
+        ],
+        "properties": {
+          "participantIdHash": {
+            "$ref": "#/$defs/sha256"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "nullableSha256": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/sha256"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "utcTimestamp": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$"
+    }
+  }
+}

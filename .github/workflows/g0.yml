@@ -38,6 +38,31 @@ jobs:
           & ./tools/g0/test_run_android_benchmarks.ps1
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      - name: Q0 hosted checks (Room schema export, model license manifest, beta evidence gate)
+        run: |
+          python - <<'PY'
+          import json, pathlib, sys
+          schema = pathlib.Path("android/app/schemas/com.xianying.beta.data.db.XianyingDatabase/1.json")
+          if not schema.is_file():
+              sys.exit("Room schema export missing: " + str(schema))
+          data = json.loads(schema.read_text(encoding="utf-8"))
+          if data.get("formatVersion") != 1 or not data.get("database", {}).get("entities"):
+              sys.exit("Room schema export is invalid")
+          required = [
+              "licenses/MobileCLIP-Code-MIT.txt",
+              "licenses/Apple-ML-Research-Model-License.txt",
+              "notices/MobileCLIP-Source-Notice.txt",
+              "notices/MobileCLIP-ONNX-Derivative-Notice.txt",
+              "models/runtime-assets.json",
+              "models/local-manifest.json",
+          ]
+          for item in required:
+              if not pathlib.Path(item).is_file():
+                  sys.exit("missing license/asset manifest: " + item)
+          print("Q0 hosted checks passed")
+          PY
+          python -m unittest tools/g0/test_model_manifest.py tools/g0/test_verify_beta_evidence.py -v
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:

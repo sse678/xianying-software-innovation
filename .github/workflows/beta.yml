@@ -1,0 +1,67 @@
+name: Beta Q0 Verification
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  beta-evidence-unit:
+    name: Hosted beta evidence gate unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install evidence dependencies
+        run: python -m pip install -r tools/g0/requirements.txt
+
+      - name: Run beta evidence gate tests
+        run: python -m unittest tools/g0/test_verify_beta_evidence.py -v
+
+  beta-release-gate:
+    name: Self-hosted beta release gate (D1/D2 evidence)
+    needs: beta-evidence-unit
+    runs-on: [self-hosted, android, q0]
+    env:
+      BETA_EVIDENCE_DIR: ${{ github.workspace }}/.beta-evidence
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install evidence dependencies
+        run: python -m pip install -r tools/g0/requirements.txt
+
+      - name: Verify beta evidence release gate
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $summary = Join-Path $env:BETA_EVIDENCE_DIR "beta-summary.json"
+          python tools/g0/verify_beta_evidence.py $env:BETA_EVIDENCE_DIR --summary-out $summary
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Write-Output "Beta evidence gate verified: $summary"
+
+      - name: Upload beta gate summary and raw evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: beta-gate-evidence
+          path: |
+            .beta-evidence/beta-summary.json
+            .beta-evidence/gates/*.jsonl
+            .beta-evidence/junit/*.xml
+          if-no-files-found: warn
