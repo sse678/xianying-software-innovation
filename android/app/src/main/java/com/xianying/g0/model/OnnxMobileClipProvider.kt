@@ -117,6 +117,7 @@ class OnnxMobileClipProvider private constructor(
                 )
                 imageSession = environment.createSession(imageBytes, options)
                 textSession = environment.createSession(textBytes, options)
+                // imageBytes/textBytes go out of scope on return, releasing the transient byte copies.
                 return OnnxMobileClipProvider(
                     environment,
                     imageSession,
@@ -159,14 +160,22 @@ class OnnxMobileClipProvider private constructor(
         ): ByteArray {
             val fileName = assetPath.substringAfterLast('/')
             val expected = expectedHashes[fileName] ?: error("MODEL_ASSET_UNLISTED: $fileName")
-            val bytes = context.assets.open(assetPath).use { it.readBytes() }
-            require(sha256Hex(bytes) == expected) { "MODEL_ASSET_HASH_MISMATCH: $fileName" }
-            return bytes
+            // Stream first so tampered assets fail without allocating the full byte array on the heap.
+            val streamedSha = context.assets.open(assetPath).use { sha256Hex(it) }
+            require(streamedSha == expected) { "MODEL_ASSET_HASH_MISMATCH: $fileName" }
+            return context.assets.open(assetPath).use { it.readBytes() }
         }
 
-        private fun sha256Hex(bytes: ByteArray): String =
-            MessageDigest.getInstance("SHA-256").digest(bytes)
-                .joinToString("") { "%02x".format(it) }
+        internal fun sha256Hex(input: java.io.InputStream): String {
+            val digest = MessageDigest.getInstance("SHA-256")
+            val buffer = ByteArray(8 * 1024)
+            while (true) {
+                val read = input.read(buffer)
+                if (read < 0) break
+                if (read > 0) digest.update(buffer, 0, read)
+            }
+            return digest.digest().joinToString("") { "%02x".format(it) }
+        }
     }
 }
 
