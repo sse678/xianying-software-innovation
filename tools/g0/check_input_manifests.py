@@ -1,6 +1,8 @@
+import argparse
 import hashlib
 import json
 import re
+import sys
 from pathlib import Path
 
 
@@ -288,3 +290,61 @@ def validate_input_manifests(
         "counts": counts,
         "fixtureManifestSha256": fixture_sha,
     }
+
+
+_READ_FAILED = object()
+
+
+def _read_json_input(path: Path, label: str):
+    try:
+        return json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as error:
+        print(
+            json.dumps(
+                {"code": "CLI_ERROR", "message": f"unable to read {label}: {error}"},
+                ensure_ascii=False,
+                sort_keys=True,
+            ),
+            file=sys.stderr,
+        )
+        return _READ_FAILED
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(
+        description="Validate Xianying G0 device, corpus and fixture input manifests"
+    )
+    parser.add_argument("device_manifest", type=Path)
+    parser.add_argument("corpus_manifest", type=Path)
+    parser.add_argument("fixture_manifest", type=Path)
+    try:
+        args = parser.parse_args(argv)
+    except SystemExit as error:
+        return 2 if error.code != 0 else 0
+
+    device_data = _read_json_input(args.device_manifest, "device manifest")
+    if device_data is _READ_FAILED:
+        return 2
+    corpus_data = _read_json_input(args.corpus_manifest, "corpus manifest")
+    if corpus_data is _READ_FAILED:
+        return 2
+    try:
+        args.fixture_manifest.read_bytes()
+    except OSError as error:
+        print(
+            json.dumps(
+                {"code": "CLI_ERROR", "message": f"unable to read fixture manifest: {error}"},
+                ensure_ascii=False,
+                sort_keys=True,
+            ),
+            file=sys.stderr,
+        )
+        return 2
+
+    result = validate_input_manifests(device_data, corpus_data, args.fixture_manifest)
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0 if result["valid"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

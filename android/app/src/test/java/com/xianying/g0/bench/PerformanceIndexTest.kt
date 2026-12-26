@@ -7,20 +7,39 @@ import org.junit.Test
 import kotlin.math.sqrt
 
 class PerformanceIndexTest {
-    private fun normalized(vararg values: Float): FloatArray {
+    private fun normalized(values: FloatArray): FloatArray {
         val norm = sqrt(values.sumOf { (it * it).toDouble() }).toFloat()
         return FloatArray(values.size) { values[it] / norm }
     }
+
+    private fun vectorForAsset(index: Int): FloatArray =
+        normalized(
+            FloatArray(PerformanceIndex.MODEL_EMBEDDING_DIMENSION) { dimension ->
+                when (dimension) {
+                    0 -> 1f
+                    1 -> index / 520f
+                    2 -> 0.25f
+                    else -> 0.1f / (dimension + 1)
+                }
+            },
+        )
 
     private fun assets(count: Int = 520): List<AssetVector> =
         List(count) { index ->
             AssetVector(
                 assetId = "asset-%04d".format(index + 1),
-                vector = normalized(1f, index / 520f, 0.25f, 0.1f),
+                vector = vectorForAsset(index),
                 timeScore = 1f,
                 qualityScore = 0.8f,
             )
         }
+
+    private fun queryVector(): FloatArray =
+        normalized(
+            FloatArray(PerformanceIndex.MODEL_EMBEDDING_DIMENSION) { dimension ->
+                if (dimension == 0) 1f else 0f
+            },
+        )
 
     @Test
     fun buildCreatesExactlyTenThousandDeterministicUnitRecords() {
@@ -33,6 +52,7 @@ class PerformanceIndexTest {
         assertEquals(20, first.count { it.sourceAssetId == "asset-0001" })
         assertEquals(19, first.count { it.sourceAssetId == "asset-0520" })
         first.forEach { record ->
+            assertEquals(PerformanceIndex.MODEL_EMBEDDING_DIMENSION, record.vector.size)
             val norm = sqrt(record.vector.sumOf { (it * it).toDouble() })
             assertEquals(1.0, norm, 1e-5)
         }
@@ -62,7 +82,18 @@ class PerformanceIndexTest {
             PerformanceIndex.build(duplicate)
         }
         val invalid = assets().toMutableList()
-        invalid[0] = invalid[0].copy(vector = floatArrayOf(2f, 0f, 0f, 0f))
+        invalid[0] = invalid[0].copy(
+            vector = FloatArray(PerformanceIndex.MODEL_EMBEDDING_DIMENSION) { 2f },
+        )
+        assertThrows(IllegalArgumentException::class.java) {
+            PerformanceIndex.build(invalid)
+        }
+    }
+
+    @Test
+    fun rejectsVectorDimensionDifferentFromModelEmbedding() {
+        val invalid = assets().toMutableList()
+        invalid[0] = invalid[0].copy(vector = floatArrayOf(1f, 0f, 0f, 0f))
         assertThrows(IllegalArgumentException::class.java) {
             PerformanceIndex.build(invalid)
         }
@@ -71,7 +102,7 @@ class PerformanceIndexTest {
     @Test
     fun retrievalUsesWeightedScoreAndReturnsTopTwelve() {
         val index = PerformanceIndex.build(assets())
-        val query = normalized(1f, 0f, 0f, 0f)
+        val query = queryVector()
 
         val results = WeightedRetriever.retrieve(
             queryVector = query,

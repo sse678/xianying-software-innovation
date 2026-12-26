@@ -33,3 +33,6 @@ Thumbs.db
 # Local Gradle probe and cache-avoid experiments
 gradle_probe.log
 .gradle-cache-avoid/
+
+# Local workspace assistant memory (not part of deliverables)
+.workbuddy/

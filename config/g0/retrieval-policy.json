@@ -1,0 +1,37 @@
+{
+  "policy": "DYNAMIC_GO",
+  "status": "UNVERIFIED_PENDING_REAL_DEVICE_EVIDENCE",
+  "allowedStatuses": [
+    "UNVERIFIED_PENDING_REAL_DEVICE_EVIDENCE",
+    "FROZEN_VERIFIED"
+  ],
+  "verification": null,
+  "allowedPolicies": [
+    "DYNAMIC_GO",
+    "CACHED_GO",
+    "LIMITED_SEMANTIC"
+  ],
+  "requiredDevices": [
+    "D1",
+    "D2"
+  ],
+  "requiredModes": [
+    "DYNAMIC_PROMPT",
+    "CACHED_PROMPT"
+  ],
+  "hotP95MaxMs": 300,
+  "coldP95MaxMs": 1500,
+  "noGoScanP95MaxMs": 300,
+  "noGoEncodeP95MaxMs": 150,
+  "minSuccessfulSamplesPerMode": 200,
+  "minColdSamplesPerDevice": 1,
+  "requiredHashes": [
+    "buildSha",
+    "modelSha",
+    "corpusSha",
+    "configSha"
+  ],
+  "sha256Pattern": "^[0-9a-f]{64}$",
+  "frozenAtUtc": "2026-12-26T11:00:11.478Z",
+  "note": "Frozen target policy for G0-04. No real-device P95 has been measured or claimed; any change requires re-running verify_retrieval_decision.py on genuine D1/D2 raw JSONL and revising this file explicitly."
+}

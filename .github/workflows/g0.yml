@@ -1,0 +1,531 @@
+name: G0 Verification
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  hosted-unit:
+    name: Hosted unit tests, lint and debug build
+    runs-on: ubuntu-latest
+    env:
+      XIANYING_MODEL_DIR: ${{ runner.temp }}/xianying-models
+      GRADLE_USER_HOME: ${{ runner.temp }}/gradle-home
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install Python evidence dependencies
+        run: python -m pip install -r tools/g0/requirements.txt
+
+      - name: Run G0 Python unit tests
+        run: python -m unittest discover -s tools/g0 -p "test_*.py" -v
+
+      - name: Run G0 benchmark script host tests
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          & ./tools/g0/test_run_android_benchmarks.ps1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Prepare verified MobileCLIP model assets
+        shell: pwsh
+        env:
+          G0_MODEL_SOURCE_DIR: ${{ vars.G0_MODEL_SOURCE_DIR }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          if ([string]::IsNullOrWhiteSpace($env:G0_MODEL_SOURCE_DIR)) {
+            throw "Repository variable G0_MODEL_SOURCE_DIR is not configured. Set it to a runner-accessible directory that contains mobileclip_s0_image_int8.onnx, mobileclip_s0_image_fp32.onnx and mobileclip_s0_text_int8.onnx."
+          }
+          if (-not (Test-Path -LiteralPath $env:G0_MODEL_SOURCE_DIR -PathType Container)) {
+            throw "G0_MODEL_SOURCE_DIR does not exist or is not a directory: $env:G0_MODEL_SOURCE_DIR"
+          }
+          if ([string]::IsNullOrWhiteSpace($env:XIANYING_MODEL_DIR)) {
+            throw "XIANYING_MODEL_DIR is not configured for this job"
+          }
+          New-Item -ItemType Directory -Force -Path $env:XIANYING_MODEL_DIR | Out-Null
+          $expected = [ordered]@{
+            "mobileclip_s0_image_int8.onnx" = "28e5f6d9d1b0bc9aa37addfa2cc0d681e991034ee346e5c3bab28276e60cf232"
+            "mobileclip_s0_image_fp32.onnx" = "2b495164886b9074a922bff814d23af0aec019b95cfc823f700d5d7291992bd2"
+            "mobileclip_s0_text_int8.onnx" = "51872c212858d60ddaa56de0151774a4f0c96b161c54e359774d02176d73ec2b"
+          }
+          foreach ($name in $expected.Keys) {
+            $source = Join-Path $env:G0_MODEL_SOURCE_DIR $name
+            if (-not (Test-Path -LiteralPath $source -PathType Leaf)) {
+              throw "Missing model asset in G0_MODEL_SOURCE_DIR: $name"
+            }
+            $sourceHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $source).Hash.ToLowerInvariant()
+            if ($sourceHash -ne $expected[$name]) {
+              throw "SHA-256 mismatch for source model asset $name"
+            }
+            $destination = Join-Path $env:XIANYING_MODEL_DIR $name
+            Copy-Item -LiteralPath $source -Destination $destination -Force
+            $destinationHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $destination).Hash.ToLowerInvariant()
+            if ($destinationHash -ne $expected[$name]) {
+              throw "SHA-256 mismatch after copying model asset $name"
+            }
+            Write-Output "Verified model asset $name ($destinationHash)"
+          }
+
+      - name: Run Gradle unit tests, lint and debug assemble
+        run: |
+          chmod +x android/gradlew
+          ./android/gradlew -p android testDebugUnitTest lintDebug assembleDebug assembleDebugAndroidTest
+
+  self-hosted-device:
+    name: Self-hosted D1/D2 benchmark and release gate
+    needs: hosted-unit
+    runs-on: [self-hosted, android, g0]
+    env:
+      XIANYING_MODEL_DIR: ${{ runner.temp }}/xianying-models
+      GRADLE_USER_HOME: ${{ runner.temp }}/gradle-home
+      G0_EVIDENCE_DIR: ${{ github.workspace }}/.g0-evidence
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install Python evidence dependencies
+        run: python -m pip install -r tools/g0/requirements.txt
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Prepare verified MobileCLIP model assets
+        shell: pwsh
+        env:
+          G0_MODEL_SOURCE_DIR: ${{ vars.G0_MODEL_SOURCE_DIR }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          if ([string]::IsNullOrWhiteSpace($env:G0_MODEL_SOURCE_DIR)) {
+            throw "Repository variable G0_MODEL_SOURCE_DIR is not configured. Set it to a runner-accessible directory that contains mobileclip_s0_image_int8.onnx, mobileclip_s0_image_fp32.onnx and mobileclip_s0_text_int8.onnx."
+          }
+          if (-not (Test-Path -LiteralPath $env:G0_MODEL_SOURCE_DIR -PathType Container)) {
+            throw "G0_MODEL_SOURCE_DIR does not exist or is not a directory: $env:G0_MODEL_SOURCE_DIR"
+          }
+          if ([string]::IsNullOrWhiteSpace($env:XIANYING_MODEL_DIR)) {
+            throw "XIANYING_MODEL_DIR is not configured for this job"
+          }
+          New-Item -ItemType Directory -Force -Path $env:XIANYING_MODEL_DIR | Out-Null
+          $expected = [ordered]@{
+            "mobileclip_s0_image_int8.onnx" = "28e5f6d9d1b0bc9aa37addfa2cc0d681e991034ee346e5c3bab28276e60cf232"
+            "mobileclip_s0_image_fp32.onnx" = "2b495164886b9074a922bff814d23af0aec019b95cfc823f700d5d7291992bd2"
+            "mobileclip_s0_text_int8.onnx" = "51872c212858d60ddaa56de0151774a4f0c96b161c54e359774d02176d73ec2b"
+          }
+          foreach ($name in $expected.Keys) {
+            $source = Join-Path $env:G0_MODEL_SOURCE_DIR $name
+            if (-not (Test-Path -LiteralPath $source -PathType Leaf)) {
+              throw "Missing model asset in G0_MODEL_SOURCE_DIR: $name"
+            }
+            $sourceHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $source).Hash.ToLowerInvariant()
+            if ($sourceHash -ne $expected[$name]) {
+              throw "SHA-256 mismatch for source model asset $name"
+            }
+            $destination = Join-Path $env:XIANYING_MODEL_DIR $name
+            Copy-Item -LiteralPath $source -Destination $destination -Force
+            $destinationHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $destination).Hash.ToLowerInvariant()
+            if ($destinationHash -ne $expected[$name]) {
+              throw "SHA-256 mismatch after copying model asset $name"
+            }
+            Write-Output "Verified model asset $name ($destinationHash)"
+          }
+
+      - name: Clean previous G0 evidence directory
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          if ([string]::IsNullOrWhiteSpace($env:G0_EVIDENCE_DIR)) {
+            throw "G0_EVIDENCE_DIR is not configured for this job"
+          }
+          if (Test-Path -LiteralPath $env:G0_EVIDENCE_DIR) {
+            Remove-Item -LiteralPath $env:G0_EVIDENCE_DIR -Recurse -Force
+          }
+          New-Item -ItemType Directory -Force -Path $env:G0_EVIDENCE_DIR | Out-Null
+
+      - name: Build debug APK and AndroidTest APK
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          if ($env:OS -eq "Windows_NT") {
+            & ./android/gradlew.bat -p android assembleDebug assembleDebugAndroidTest
+          } else {
+            & bash ./android/gradlew -p android assembleDebug assembleDebugAndroidTest
+          }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Collect D1 real device evidence
+        shell: pwsh
+        env:
+          G0_ADB: ${{ vars.G0_ADB_PATH }}
+          G0_DEVICE_SERIAL: ${{ vars.G0_D1_SERIAL }}
+          G0_BUILD_SHA: ${{ vars.G0_BUILD_SHA }}
+          G0_MODEL_SHA: ${{ vars.G0_MODEL_SHA }}
+          G0_CORPUS_SHA: ${{ vars.G0_CORPUS_SHA }}
+          G0_CONFIG_SHA: ${{ vars.G0_CONFIG_SHA }}
+          G0_CORPUS_DIR: ${{ vars.G0_CORPUS_DIR }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $required = [ordered]@{
+            G0_ADB_PATH = $env:G0_ADB
+            G0_D1_SERIAL = $env:G0_DEVICE_SERIAL
+            G0_BUILD_SHA = $env:G0_BUILD_SHA
+            G0_MODEL_SHA = $env:G0_MODEL_SHA
+            G0_CORPUS_SHA = $env:G0_CORPUS_SHA
+            G0_CONFIG_SHA = $env:G0_CONFIG_SHA
+            G0_CORPUS_DIR = $env:G0_CORPUS_DIR
+          }
+          foreach ($name in $required.Keys) {
+            if ([string]::IsNullOrWhiteSpace($required[$name])) {
+              throw "Repository variable $name is not configured"
+            }
+          }
+          $adb = $env:G0_ADB
+          $serial = $env:G0_DEVICE_SERIAL
+          if (-not (Test-Path -LiteralPath $adb -PathType Leaf)) {
+            throw "G0_ADB_PATH does not point to an existing adb executable: $adb"
+          }
+          $appApk = "android/app/build/outputs/apk/debug/app-debug.apk"
+          $testApk = "android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk"
+          foreach ($apk in @($appApk, $testApk)) {
+            if (-not (Test-Path -LiteralPath $apk -PathType Leaf)) {
+              throw "Missing APK required for device installation: $apk"
+            }
+          }
+          $fixtureDir = "fixtures/g0"
+          $fixtureVideo = "fixtures/g0/sync_markers.mp4"
+          $fixtureManifest = "fixtures/g0/manifest.json"
+          if (-not (Test-Path -LiteralPath $fixtureVideo -PathType Leaf) -or -not (Test-Path -LiteralPath $fixtureManifest -PathType Leaf)) {
+            throw "Checked-in fixtures/g0 directory is incomplete"
+          }
+          $fixtureSha = (Get-FileHash -Algorithm SHA256 -LiteralPath $fixtureVideo).Hash.ToLowerInvariant()
+          $manifestFixtureSha = ([string](Get-Content -LiteralPath $fixtureManifest -Raw -Encoding UTF8 | ConvertFrom-Json).fixtures.'sync_markers.mp4'.sha256).ToLowerInvariant()
+          if ($fixtureSha -ne $manifestFixtureSha) {
+            throw "fixtures/g0/sync_markers.mp4 SHA-256 does not match fixtures/g0/manifest.json"
+          }
+          $remoteFixtureDir = "/sdcard/Android/data/com.xianying.beta/files/g0-fixtures"
+          & $adb -s $serial install -r $appApk
+          if ($LASTEXITCODE -ne 0) { throw "adb install failed for app-debug.apk on $serial (exit $LASTEXITCODE)" }
+          & $adb -s $serial install -r $testApk
+          if ($LASTEXITCODE -ne 0) { throw "adb install failed for app-debug-androidTest.apk on $serial (exit $LASTEXITCODE)" }
+          & $adb -s $serial shell mkdir -p "/sdcard/Android/data/com.xianying.beta/files"
+          if ($LASTEXITCODE -ne 0) { throw "adb shell mkdir failed on $serial (exit $LASTEXITCODE)" }
+          & $adb -s $serial shell rm -rf $remoteFixtureDir
+          if ($LASTEXITCODE -ne 0) { throw "adb shell rm failed for remote fixture directory on $serial (exit $LASTEXITCODE)" }
+          & $adb -s $serial push $fixtureDir $remoteFixtureDir
+          if ($LASTEXITCODE -ne 0) { throw "adb push failed for fixtures/g0 on $serial (exit $LASTEXITCODE)" }
+          & ./tools/g0/run_android_benchmarks.ps1 `
+            -AdbPath $adb `
+            -Serial $serial `
+            -DeviceSlot "D1" `
+            -BuildSha $env:G0_BUILD_SHA `
+            -ModelSha $env:G0_MODEL_SHA `
+            -CorpusSha $env:G0_CORPUS_SHA `
+            -ConfigSha $env:G0_CONFIG_SHA `
+            -CorpusDir $env:G0_CORPUS_DIR `
+            -FixtureDir $remoteFixtureDir `
+            -FixtureSha $fixtureSha `
+            -OutputDirectory $env:G0_EVIDENCE_DIR
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Collect D2 real device evidence
+        shell: pwsh
+        env:
+          G0_ADB: ${{ vars.G0_ADB_PATH }}
+          G0_DEVICE_SERIAL: ${{ vars.G0_D2_SERIAL }}
+          G0_BUILD_SHA: ${{ vars.G0_BUILD_SHA }}
+          G0_MODEL_SHA: ${{ vars.G0_MODEL_SHA }}
+          G0_CORPUS_SHA: ${{ vars.G0_CORPUS_SHA }}
+          G0_CONFIG_SHA: ${{ vars.G0_CONFIG_SHA }}
+          G0_CORPUS_DIR: ${{ vars.G0_CORPUS_DIR }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $required = [ordered]@{
+            G0_ADB_PATH = $env:G0_ADB
+            G0_D2_SERIAL = $env:G0_DEVICE_SERIAL
+            G0_BUILD_SHA = $env:G0_BUILD_SHA
+            G0_MODEL_SHA = $env:G0_MODEL_SHA
+            G0_CORPUS_SHA = $env:G0_CORPUS_SHA
+            G0_CONFIG_SHA = $env:G0_CONFIG_SHA
+            G0_CORPUS_DIR = $env:G0_CORPUS_DIR
+          }
+          foreach ($name in $required.Keys) {
+            if ([string]::IsNullOrWhiteSpace($required[$name])) {
+              throw "Repository variable $name is not configured"
+            }
+          }
+          $adb = $env:G0_ADB
+          $serial = $env:G0_DEVICE_SERIAL
+          if (-not (Test-Path -LiteralPath $adb -PathType Leaf)) {
+            throw "G0_ADB_PATH does not point to an existing adb executable: $adb"
+          }
+          $appApk = "android/app/build/outputs/apk/debug/app-debug.apk"
+          $testApk = "android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk"
+          foreach ($apk in @($appApk, $testApk)) {
+            if (-not (Test-Path -LiteralPath $apk -PathType Leaf)) {
+              throw "Missing APK required for device installation: $apk"
+            }
+          }
+          $fixtureDir = "fixtures/g0"
+          $fixtureVideo = "fixtures/g0/sync_markers.mp4"
+          $fixtureManifest = "fixtures/g0/manifest.json"
+          if (-not (Test-Path -LiteralPath $fixtureVideo -PathType Leaf) -or -not (Test-Path -LiteralPath $fixtureManifest -PathType Leaf)) {
+            throw "Checked-in fixtures/g0 directory is incomplete"
+          }
+          $fixtureSha = (Get-FileHash -Algorithm SHA256 -LiteralPath $fixtureVideo).Hash.ToLowerInvariant()
+          $manifestFixtureSha = ([string](Get-Content -LiteralPath $fixtureManifest -Raw -Encoding UTF8 | ConvertFrom-Json).fixtures.'sync_markers.mp4'.sha256).ToLowerInvariant()
+          if ($fixtureSha -ne $manifestFixtureSha) {
+            throw "fixtures/g0/sync_markers.mp4 SHA-256 does not match fixtures/g0/manifest.json"
+          }
+          $remoteFixtureDir = "/sdcard/Android/data/com.xianying.beta/files/g0-fixtures"
+          & $adb -s $serial install -r $appApk
+          if ($LASTEXITCODE -ne 0) { throw "adb install failed for app-debug.apk on $serial (exit $LASTEXITCODE)" }
+          & $adb -s $serial install -r $testApk
+          if ($LASTEXITCODE -ne 0) { throw "adb install failed for app-debug-androidTest.apk on $serial (exit $LASTEXITCODE)" }
+          & $adb -s $serial shell mkdir -p "/sdcard/Android/data/com.xianying.beta/files"
+          if ($LASTEXITCODE -ne 0) { throw "adb shell mkdir failed on $serial (exit $LASTEXITCODE)" }
+          & $adb -s $serial shell rm -rf $remoteFixtureDir
+          if ($LASTEXITCODE -ne 0) { throw "adb shell rm failed for remote fixture directory on $serial (exit $LASTEXITCODE)" }
+          & $adb -s $serial push $fixtureDir $remoteFixtureDir
+          if ($LASTEXITCODE -ne 0) { throw "adb push failed for fixtures/g0 on $serial (exit $LASTEXITCODE)" }
+          & ./tools/g0/run_android_benchmarks.ps1 `
+            -AdbPath $adb `
+            -Serial $serial `
+            -DeviceSlot "D2" `
+            -BuildSha $env:G0_BUILD_SHA `
+            -ModelSha $env:G0_MODEL_SHA `
+            -CorpusSha $env:G0_CORPUS_SHA `
+            -ConfigSha $env:G0_CONFIG_SHA `
+            -CorpusDir $env:G0_CORPUS_DIR `
+            -FixtureDir $remoteFixtureDir `
+            -FixtureSha $fixtureSha `
+            -OutputDirectory $env:G0_EVIDENCE_DIR
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Copy and validate G0 input manifests
+        shell: pwsh
+        env:
+          G0_DEVICE_MANIFEST_PATH: ${{ vars.G0_DEVICE_MANIFEST_PATH }}
+          G0_CORPUS_MANIFEST_PATH: ${{ vars.G0_CORPUS_MANIFEST_PATH }}
+          G0_LICENSE_REVIEW_PATH: ${{ vars.G0_LICENSE_REVIEW_PATH }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $root = [System.IO.Path]::GetFullPath($env:G0_EVIDENCE_DIR)
+          New-Item -ItemType Directory -Force -Path $root | Out-Null
+          function Copy-RequiredFile {
+            param([string]$Source, [string]$VariableName, [string]$FileName)
+            if ([string]::IsNullOrWhiteSpace($Source)) {
+              throw "Repository variable $VariableName is not configured"
+            }
+            if (-not (Test-Path -LiteralPath $Source -PathType Leaf)) {
+              throw "$VariableName does not point to an existing file: $Source"
+            }
+            $destination = Join-Path $root $FileName
+            Copy-Item -LiteralPath $Source -Destination $destination -Force
+            if (-not (Test-Path -LiteralPath $destination -PathType Leaf)) {
+              throw "Failed to copy $VariableName to $destination"
+            }
+            Write-Output "Copied $VariableName to $FileName"
+          }
+          Copy-RequiredFile -Source $env:G0_DEVICE_MANIFEST_PATH -VariableName "G0_DEVICE_MANIFEST_PATH" -FileName "device-inventory.json"
+          Copy-RequiredFile -Source $env:G0_CORPUS_MANIFEST_PATH -VariableName "G0_CORPUS_MANIFEST_PATH" -FileName "corpus-inventory.json"
+          Copy-RequiredFile -Source $env:G0_LICENSE_REVIEW_PATH -VariableName "G0_LICENSE_REVIEW_PATH" -FileName "model-license-review.md"
+          Copy-RequiredFile -Source "fixtures/g0/manifest.json" -VariableName "checked-in fixtures/g0/manifest.json" -FileName "fixture-manifest.json"
+          & python tools/g0/check_input_manifests.py (Join-Path $root "device-inventory.json") (Join-Path $root "corpus-inventory.json") (Join-Path $root "fixture-manifest.json")
+          if ($LASTEXITCODE -ne 0) {
+            throw "check_input_manifests.py rejected the G0 input manifests (exit $LASTEXITCODE)"
+          }
+
+      - name: Measure G0-06 audio video sync on host
+        shell: pwsh
+        env:
+          G0_BUILD_SHA: ${{ vars.G0_BUILD_SHA }}
+          G0_CONFIG_SHA: ${{ vars.G0_CONFIG_SHA }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          if ([string]::IsNullOrWhiteSpace($env:G0_BUILD_SHA)) { throw "Repository variable G0_BUILD_SHA is not configured" }
+          if ([string]::IsNullOrWhiteSpace($env:G0_CONFIG_SHA)) { throw "Repository variable G0_CONFIG_SHA is not configured" }
+          $root = [System.IO.Path]::GetFullPath($env:G0_EVIDENCE_DIR)
+          $generated = Join-Path $root ".generated"
+          New-Item -ItemType Directory -Force -Path $generated | Out-Null
+          $fixtureVideo = "fixtures/g0/sync_markers.mp4"
+          if (-not (Test-Path -LiteralPath $fixtureVideo -PathType Leaf)) {
+            throw "Missing fixture video: $fixtureVideo"
+          }
+          $fixtureSha = (Get-FileHash -Algorithm SHA256 -LiteralPath $fixtureVideo).Hash.ToLowerInvariant()
+          $appVersion = "0.2.0-alpha"
+          foreach ($slot in @("D1", "D2")) {
+            $slotDir = Join-Path $root $slot
+            if (-not (Test-Path -LiteralPath $slotDir -PathType Container)) {
+              throw "Missing benchmark output directory for ${slot}: $slotDir"
+            }
+            $runs = @(Get-ChildItem -LiteralPath $slotDir -Directory)
+            if ($runs.Count -ne 1) {
+              throw "Expected exactly one benchmark run directory for ${slot}, found $($runs.Count)"
+            }
+            $runId = $runs[0].Name
+            $mixedOutput = Join-Path (Join-Path (Join-Path $runs[0].FullName "mixedRun-evidence") "g0-06") "mixed-output.mp4"
+            if (-not (Test-Path -LiteralPath $mixedOutput -PathType Leaf)) {
+              throw "Missing G0-06 mixed output for ${slot}: $mixedOutput"
+            }
+            $jsonl = Join-Path $generated "G0-06-$slot.jsonl"
+            if (Test-Path -LiteralPath $jsonl) { Remove-Item -LiteralPath $jsonl -Force }
+            & python tools/g0/measure_av_sync.py $mixedOutput `
+              --emit-jsonl $jsonl `
+              --device-slot $slot `
+              --build-sha $env:G0_BUILD_SHA `
+              --fixture-sha $fixtureSha `
+              --config-sha $env:G0_CONFIG_SHA `
+              --app-version $appVersion `
+              --run-id $runId
+            $measureExit = $LASTEXITCODE
+            Write-Output "measure_av_sync.py exit code for ${slot}: $measureExit"
+            if ($measureExit -ne 0 -and $measureExit -ne 50) {
+              throw "measure_av_sync.py reported an invalid G0-06 measurement for ${slot} (exit $measureExit)"
+            }
+            if (-not (Test-Path -LiteralPath $jsonl -PathType Leaf)) {
+              throw "measure_av_sync.py did not emit G0-06 evidence for ${slot}: $jsonl"
+            }
+          }
+
+      - name: Assemble gate evidence and SHA-256 manifest
+        shell: pwsh
+        env:
+          G0_BUILD_SHA: ${{ vars.G0_BUILD_SHA }}
+          G0_MODEL_SHA: ${{ vars.G0_MODEL_SHA }}
+          G0_CORPUS_SHA: ${{ vars.G0_CORPUS_SHA }}
+          G0_CONFIG_SHA: ${{ vars.G0_CONFIG_SHA }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $root = [System.IO.Path]::GetFullPath($env:G0_EVIDENCE_DIR)
+          $shaPattern = '^[0-9a-f]{64}$'
+          $context = [ordered]@{
+            G0_BUILD_SHA = $env:G0_BUILD_SHA
+            G0_MODEL_SHA = $env:G0_MODEL_SHA
+            G0_CORPUS_SHA = $env:G0_CORPUS_SHA
+            G0_CONFIG_SHA = $env:G0_CONFIG_SHA
+          }
+          foreach ($name in $context.Keys) {
+            if ([string]::IsNullOrWhiteSpace($context[$name])) {
+              throw "Repository variable $name is not configured"
+            }
+            if ($context[$name] -cnotmatch $shaPattern) {
+              throw "Repository variable $name must be 64 lowercase hexadecimal characters"
+            }
+          }
+          $gateDir = Join-Path $root "gates"
+          New-Item -ItemType Directory -Force -Path $gateDir | Out-Null
+          $gateNames = @("G0-02", "G0-03", "G0-05", "G0-06", "G0-07")
+          $recordsByGate = @{}
+          foreach ($gate in $gateNames) {
+            $recordsByGate[$gate] = New-Object System.Collections.Generic.List[string]
+          }
+          $gateFull = [System.IO.Path]::GetFullPath($gateDir)
+          $sources = @(Get-ChildItem -LiteralPath $root -Recurse -File -Filter "*.jsonl" | Sort-Object FullName | Where-Object {
+            $_.Name -ne "g0-summary.json" -and $_.DirectoryName -ne $gateFull
+          })
+          foreach ($file in $sources) {
+            $lines = [System.IO.File]::ReadAllLines($file.FullName, [System.Text.Encoding]::UTF8)
+            for ($index = 0; $index -lt $lines.Length; $index++) {
+              $line = $lines[$index]
+              if ([string]::IsNullOrWhiteSpace($line)) { continue }
+              try {
+                $record = $line | ConvertFrom-Json
+              } catch {
+                throw "Invalid JSON record in $($file.FullName) line $($index + 1)"
+              }
+              $gate = [string]$record.gate
+              if ($recordsByGate.ContainsKey($gate)) {
+                $recordsByGate[$gate].Add($line.Trim())
+              } else {
+                Write-Warning "Ignoring unknown gate '$gate' in $($file.FullName) line $($index + 1)"
+              }
+            }
+          }
+          $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+          $files = [ordered]@{}
+          foreach ($gate in $gateNames) {
+            $records = $recordsByGate[$gate]
+            $target = Join-Path $gateDir "$gate.jsonl"
+            if ($records.Count -eq 0) {
+              if (Test-Path -LiteralPath $target) { Remove-Item -LiteralPath $target -Force }
+              Write-Output "No records for ${gate}; no gate evidence file written"
+              continue
+            }
+            $content = (($records -join "`n") + "`n")
+            [System.IO.File]::WriteAllText($target, $content, $utf8NoBom)
+            $files["gates/$gate.jsonl"] = (Get-FileHash -Algorithm SHA256 -LiteralPath $target).Hash.ToLowerInvariant()
+            Write-Output "Wrote gates/$gate.jsonl with $($records.Count) records"
+          }
+          foreach ($inputFile in @("device-inventory.json", "corpus-inventory.json", "fixture-manifest.json", "model-license-review.md")) {
+            $path = Join-Path $root $inputFile
+            if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+              throw "Missing required evidence input file: $inputFile"
+            }
+            $files[$inputFile] = (Get-FileHash -Algorithm SHA256 -LiteralPath $path).Hash.ToLowerInvariant()
+          }
+          $manifest = [ordered]@{
+            schemaVersion = "1.0.0"
+            buildSha = $env:G0_BUILD_SHA
+            modelSha = $env:G0_MODEL_SHA
+            corpusSha = $env:G0_CORPUS_SHA
+            configSha = $env:G0_CONFIG_SHA
+            files = $files
+          }
+          $manifestPath = Join-Path $root "manifest.json"
+          [System.IO.File]::WriteAllText($manifestPath, (($manifest | ConvertTo-Json -Depth 6) + "`n"), $utf8NoBom)
+          Write-Output "Wrote manifest.json"
+
+      - name: Verify retrieval decision from G0-03 evidence
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $gateFile = Join-Path (Join-Path ([System.IO.Path]::GetFullPath($env:G0_EVIDENCE_DIR)) "gates") "G0-03.jsonl"
+          if (-not (Test-Path -LiteralPath $gateFile -PathType Leaf)) {
+            Write-Output "gates/G0-03.jsonl is absent; skipping standalone retrieval decision verification (the release gate reports the missing evidence)"
+            exit 0
+          }
+          & python tools/g0/verify_retrieval_decision.py $gateFile
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Verify G0 release gate
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $root = [System.IO.Path]::GetFullPath($env:G0_EVIDENCE_DIR)
+          $summary = Join-Path $root "g0-summary.json"
+          if (Test-Path -LiteralPath $summary) { Remove-Item -LiteralPath $summary -Force }
+          & python tools/g0/verify_g0.py $root --summary-out $summary
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Upload G0 gate evidence and summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: g0-evidence
+          path: |
+            .g0-evidence/gates/**/*.jsonl
+            .g0-evidence/g0-summary.json
+          if-no-files-found: warn

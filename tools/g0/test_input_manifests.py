@@ -1,6 +1,8 @@
 import hashlib
 import json
+import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -145,6 +147,57 @@ class InputManifestTests(unittest.TestCase):
         self.assertIn("PRIVATE_OR_UNKNOWN_FIELD", codes)
         self.assertIn("PRIVATE_PATH_OR_FILENAME", codes)
         self.assertNotIn("member", json.dumps(result))
+
+
+class InputManifestCliTests(unittest.TestCase):
+    SCRIPT = HERE / "check_input_manifests.py"
+
+    def run_cli(self, device_path, corpus_path, fixture_path=FIXTURE_PATH):
+        return subprocess.run(
+            [sys.executable, str(self.SCRIPT), str(device_path), str(corpus_path),
+             str(fixture_path)],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+        )
+
+    def test_cli_exits_zero_for_valid_manifests(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            device_path = Path(tmp) / "device-manifest.json"
+            corpus_path = Path(tmp) / "corpus-manifest.json"
+            device_path.write_text(json.dumps(devices(), ensure_ascii=False), encoding="utf-8")
+            corpus_path.write_text(json.dumps(corpus(), ensure_ascii=False), encoding="utf-8")
+            proc = self.run_cli(device_path, corpus_path)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            payload = json.loads(proc.stdout)
+            self.assertTrue(payload["valid"])
+            self.assertEqual(payload["issues"], [])
+            self.assertEqual(payload["counts"], {"photos": 500, "videos": 20, "total": 520})
+
+    def test_cli_exits_one_for_invalid_manifests(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            device_path = Path(tmp) / "device-manifest.json"
+            corpus_path = Path(tmp) / "corpus-manifest.json"
+            device_path.write_text(json.dumps(devices(), ensure_ascii=False), encoding="utf-8")
+            broken = corpus()
+            broken["corpusSha256"] = "0" * 64
+            corpus_path.write_text(json.dumps(broken, ensure_ascii=False), encoding="utf-8")
+            proc = self.run_cli(device_path, corpus_path)
+            self.assertEqual(proc.returncode, 1, proc.stderr)
+            payload = json.loads(proc.stdout)
+            self.assertFalse(payload["valid"])
+            self.assertIn("CORPUS_HASH_MISMATCH", {x["code"] for x in payload["issues"]})
+
+    def test_cli_exits_two_for_unreadable_input(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            device_path = Path(tmp) / "missing-device.json"
+            corpus_path = Path(tmp) / "corpus-manifest.json"
+            corpus_path.write_text(json.dumps(corpus(), ensure_ascii=False), encoding="utf-8")
+            proc = self.run_cli(device_path, corpus_path)
+            self.assertEqual(proc.returncode, 2)
+            self.assertEqual(proc.stdout, "")
+            error = json.loads(proc.stderr)
+            self.assertEqual(error["code"], "CLI_ERROR")
 
 
 if __name__ == "__main__":

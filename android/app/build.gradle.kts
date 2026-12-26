@@ -56,9 +56,16 @@ val prepareMobileClipAssets = tasks.register("prepareMobileClipAssets") {
         expected.forEach { (name, expectedSha) ->
             val input = File(source, name)
             require(input.isFile) { "missing model asset: $name" }
-            val actualSha = MessageDigest.getInstance("SHA-256")
-                .digest(input.readBytes())
-                .joinToString("") { "%02x".format(it) }
+            val digest = MessageDigest.getInstance("SHA-256")
+            input.inputStream().use { stream ->
+                val buffer = ByteArray(64 * 1024)
+                while (true) {
+                    val read = stream.read(buffer)
+                    if (read <= 0) break
+                    digest.update(buffer, 0, read)
+                }
+            }
+            val actualSha = digest.digest().joinToString("") { "%02x".format(it) }
             require(actualSha == expectedSha) { "model SHA-256 mismatch: $name" }
             input.copyTo(File(target, name), overwrite = true)
         }

@@ -51,6 +51,7 @@ object PerformanceIndex {
     const val REQUIRED_ASSET_COUNT = 520
     const val REQUIRED_RECORD_COUNT = 10_000
     const val SHUFFLE_SEED = 20261223L
+    const val MODEL_EMBEDDING_DIMENSION = 512
 
     fun build(baseVectors: List<AssetVector>): List<IndexedVector> {
         require(baseVectors.size == REQUIRED_ASSET_COUNT) {
@@ -60,7 +61,9 @@ object PerformanceIndex {
             "asset IDs must be unique"
         }
         val dimension = baseVectors.first().vector.size
-        require(dimension > 0) { "vectors must not be empty" }
+        require(dimension == MODEL_EMBEDDING_DIMENSION) {
+            "index vector dimension must equal model embedding dimension $MODEL_EMBEDDING_DIMENSION, got $dimension"
+        }
         baseVectors.forEach { asset ->
             require(asset.vector.size == dimension) { "all vectors must share one dimension" }
             require(isUnitVector(asset.vector)) { "base vectors must be L2 normalized" }

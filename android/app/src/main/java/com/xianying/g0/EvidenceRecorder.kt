@@ -34,6 +34,7 @@ data class EvidenceResult(
     val value: Any?,
     val success: Boolean,
     val errorCode: String?,
+    val outputSha: String? = null,
 )
 
 class EvidenceRecorder(
@@ -158,6 +159,11 @@ class EvidenceRecorder(
                 "errorCode contains an invalid character"
             }
         }
+        result.outputSha?.let {
+            require(it.matches(Regex("[0-9a-f]{64}"))) {
+                "outputSha must be 64 lowercase hexadecimal characters"
+            }
+        }
     }
 
     private fun validateContext() {
@@ -240,7 +246,7 @@ class EvidenceRecorder(
         optionalHash("corpusSha", context.corpusSha)
         optionalHash("fixtureSha", context.fixtureSha)
         optionalHash("configSha", context.configSha)
-        optionalHash("outputSha", context.outputSha)
+        optionalHash("outputSha", result.outputSha ?: context.outputSha)
         append("}\n")
     }
 
