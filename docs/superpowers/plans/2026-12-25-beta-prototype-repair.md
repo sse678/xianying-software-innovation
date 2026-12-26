@@ -89,6 +89,15 @@
 - G0 任务 6–10：检索决策、照片渲染真机证据、混剪、局部重渲基准、verify_g0 与 CI 门禁。
 - 短视频混剪与"10 秒局部重渲"承诺：接口预留，G0-06/07 证据前不启用。
 
+## 任务 H：P0 收口（2026-12-26，本轮）
+
+- [x] 步骤 1：P0-16 判据收紧——`tools/g0/verify_rendered_video.py` 时长容差 33ms、黑帧 ≥0.034s、检查 ffmpeg/ffprobe 返回码、`N/A` PTS 归 `PTS_MISSING`、镜头 6–12 / 帧对齐 / 字幕窗口 ≤1 帧校验；`PhotoRenderTest` 33 333µs、`RenderWorker.verifyDuration` 33ms。
+- [x] 步骤 2：`SegmentConcatenator` 不再吞 `muxer.stop()` 异常与改写 PTS，新增 `PTS_NON_MONOTONIC` / `SEGMENT_FORMAT_MISMATCH` 显式失败。
+- [x] 步骤 3：`EvidenceRecorder` 按 gate 强制必填哈希与 `outputSha`；`OnnxMobileClipProvider` 加载前校验模型/分词器 SHA-256；`CachedPromptProvider` 校验 6 主题与 schema/modelFile。
+- [x] 步骤 4：APK 打包 4 份模型许可/署名，静态资产哈希纳入构建校验；`AssetPackagingTest` 契约测试（`app-debug.apk` 已含 `assets/mobileclip/licenses|notices`）。
+- [x] 步骤 5：本地门禁 `testDebugUnitTest lintDebug assembleDebug assembleDebugAndroidTest` exit 0（31 套件/215 tests/0 failures，lint 0 errors）；Python 全量 174 tests OK；真机项全部挂起，状态见 `docs/p0/p0-execution-status.md`。
+- [ ] 步骤 6：P0 真机验收（D1/D2、adb、C1 语料未就绪；P0-10/P0-16/P0-18/P0-19 需实机）。
+
 
 
 
