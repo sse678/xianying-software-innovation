@@ -127,9 +127,14 @@ class MediaSyncWorker(
             provider.close()
         }
         val hasUnassigned = assetDao.all().any { it.indexState == "INDEXED" && it.eventId == null }
-        if (changed.isNotEmpty() || fullReconcile || hasUnassigned) rebuildEvents(db, changed)
+        // 事件重建失败（B-P0-08）不阻断基础检索：向量与索引已完成，仍推进 SEARCHABLE，
+        // 仅记录脱敏降级 reasonCode（不在此之后再被 null 覆盖）。eventDao.rebuild 带 @Transaction，
+        // 事件与关联表替换为原子提交；其后的 asset.eventId 归属若部分失败，未归属素材会在下轮触发重建。
+        val eventRebuildReason = runEventRebuildIsolated {
+            if (changed.isNotEmpty() || fullReconcile || hasUnassigned) rebuildEvents(db, changed)
+        }
         syncDao.updateScanCheckpoint(maxModifiedMs, 0, null)
-        syncDao.updateState("SEARCHABLE", null)
+        syncDao.updateState("SEARCHABLE", eventRebuildReason)
     }
 
     private suspend fun rebuildEvents(db: XianyingDatabase, changed: List<AssetEntity>) {
@@ -187,3 +192,21 @@ class MediaSyncWorker(
         }
     }
 }
+
+internal const val REASON_EVENT_REBUILD_FAILED = "EVENT_REBUILD_FAILED"
+
+/**
+ * 同步收尾「事件重建隔离」纯逻辑（顶层 internal 便于纯 JVM 单测直接调用）：
+ * - 成功返回 null（reasonCode 清空）；
+ * - CancellationException 原样上抛，绝不吞掉协程取消；
+ * - 其它异常降级返回 EVENT_REBUILD_FAILED，由调用方以 SEARCHABLE 落库。
+ */
+internal suspend fun runEventRebuildIsolated(rebuildAction: suspend () -> Unit): String? =
+    try {
+        rebuildAction()
+        null
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (error: Exception) {
+        REASON_EVENT_REBUILD_FAILED
+    }
