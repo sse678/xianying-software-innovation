@@ -100,6 +100,47 @@ class IntentParserTest {
     }
 
     @Test
+    fun seasideSunsetWithoutThemeGetsObjectPromptsButStaysPartial() {
+        val spec = parser.parse("海边日落", nowMs)
+        assertEquals(ParseStatus.PARTIAL, spec.status)
+        assertTrue(spec.missingFields.contains("theme"))
+        assertTrue(spec.prompts.isNotEmpty())
+        assertTrue(spec.prompts.any { it.contains("beach") || it.contains("sea") })
+        assertTrue(spec.prompts.any { it.contains("sunset") })
+        assertTrue(spec.prompts.all { prompt -> prompt.all { c -> c.code < 128 } })
+    }
+
+    @Test
+    fun catOnlyInputGetsCatPrompt() {
+        val spec = parser.parse("猫", nowMs)
+        assertEquals(ParseStatus.PARTIAL, spec.status)
+        assertEquals(listOf("theme"), spec.missingFields)
+        assertTrue(spec.prompts.contains("a photo of cat"))
+    }
+
+    @Test
+    fun travelWithSeasideSunsetIsFullAndCombinesThemeAndObjectPrompts() {
+        val spec = parser.parse("旅行 海边日落", nowMs)
+        assertEquals(ParseStatus.FULL, spec.status)
+        assertTrue(spec.missingFields.isEmpty())
+        ConceptDictionary.themePrompts(IntentTheme.TRAVEL).forEach { themePrompt ->
+            assertTrue("expected theme prompt $themePrompt in ${spec.prompts}", spec.prompts.contains(themePrompt))
+        }
+        assertTrue(spec.prompts.any { it.contains("beach") || it.contains("sea") })
+        assertTrue(spec.prompts.any { it.contains("sunset") })
+    }
+
+    @Test
+    fun pureTimeWithoutThemeOrObjectsNeverFabricatesPrompts() {
+        val relative = parser.parse("上个月", nowMs)
+        assertEquals(ParseStatus.UNSUPPORTED, relative.status)
+        assertTrue(relative.prompts.isEmpty())
+        val explicit = parser.parse("去年3月", nowMs)
+        assertEquals(ParseStatus.PARTIAL, explicit.status)
+        assertTrue(explicit.prompts.isEmpty())
+    }
+
+    @Test
     fun unrecognizedInputIsUnsupportedAndStopsPlanning() {
         val spec = parser.parse("随便来一个", nowMs)
         assertEquals(ParseStatus.UNSUPPORTED, spec.status)

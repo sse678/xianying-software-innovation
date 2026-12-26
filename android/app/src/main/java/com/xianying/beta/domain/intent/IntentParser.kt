@@ -43,11 +43,14 @@ class IntentParser {
             timeRange != null || objects.isNotEmpty() -> ParseStatus.PARTIAL
             else -> ParseStatus.UNSUPPORTED
         }
-        val prompts = if (theme != null && status == ParseStatus.FULL) {
-            ConceptDictionary.themePrompts(theme) +
-                objects.map { "a photo of ${ConceptDictionary.objectConcepts().getValue(it)}" }
-        } else {
-            emptyList()
+        val objectPrompts = objects.map { "a photo of ${ConceptDictionary.objectConcepts().getValue(it)}" }
+        val prompts = when {
+            theme != null && status == ParseStatus.FULL ->
+                ConceptDictionary.themePrompts(theme) + objectPrompts
+            // 生活化物体/场景兜底：缺少主题仍如实标 PARTIAL，但给出纯视觉 prompt 供检索使用；
+            // 纯时间输入无 objects，不伪造 prompts。timeRange 不写入 prompt，由检索阶段过滤。
+            status == ParseStatus.PARTIAL && objectPrompts.isNotEmpty() -> objectPrompts
+            else -> emptyList()
         }
         val missing = when (status) {
             ParseStatus.FULL -> emptyList()
