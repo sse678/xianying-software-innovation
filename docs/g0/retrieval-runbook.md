@@ -34,13 +34,13 @@
 1. 安装Debug APK。
 2. 确认 `ColdQueryTest` 被安装。
 3. 执行 `adb shell am force-stop com.xianying.beta`。
-4. 使用 `am instrument` 传入 `coldRun=true`、设备槽位、构建、模型、语料和配置哈希。
-5. 冷态从证据计时开始前加载双塔、分词器、缓存和10000条索引，并在首次缓存查询后停止计时。
+4. 使用 `am instrument` 传入 `coldRun=true`、设备槽位、构建、模型、语料和配置哈希，以及指向 C1 授权语料的 `corpusDir`。
+5. 真实 C1 素材的 512 维向量在计时外预先编码并缓存（禁止合成向量）；冷态计时从证据 `start` 开始，覆盖双塔加载、分词器与缓存读取、10000 条索引构建及首次缓存查询，至 `stop` 结束。
 6. 从应用外部证据目录拉取JSONL；原始媒体和证据不提交Git。
 
 冷态结果单独报告，不与300毫秒热态门槛混合。
 
-完整自动化入口为 `tools/g0/run_android_benchmarks.ps1`。脚本依次执行冷态、热态和图片编码任务，并拉取应用外部证据目录。调用前安装Debug APK与AndroidTest APK，且为六位十六进制哈希参数提供真实值。
+完整自动化入口为 `tools/g0/run_android_benchmarks.ps1`。脚本依次执行 5 个 instrumentation 类（`ColdQueryTest`、`HotQueryBenchmarkTest`、`ImageEncodingBenchmarkTest`、`MixedRenderTest`、`ReplacementBenchmarkTest`），并将每轮证据按 `<OutputDirectory>/<DeviceSlot>/<runId>/<mode>-evidence` 分目录拉取。调用前安装 Debug APK 与 AndroidTest APK，且提供真实参数：`buildSha`、`modelSha`、`corpusSha`、`configSha`、`fixtureSha` 均为 **64 位小写十六进制 SHA-256**（与 `tools/g0/evidence_schema.json` 及 `EvidenceRecorder.validateContext()` 一致）；`CorpusDir` 与 `FixtureDir` 分别指向设备可读的 C1 授权语料目录与 G0 fixtures 目录。脚本在调用 `am instrument` 前校验哈希格式，位数不符直接以非零退出；每轮显式指定 `-e class` 与同一个 `-e runId`、清空远端证据目录，先校验 `am instrument` 的测试方法输出（`OK (N tests)`、失败与跳过均为 0），再独立统计拉回 JSONL 的有效样本数（冷态 ≥1、热态 dynamic/cached 各 ≥200、图片 ≥100、替换 ≥10）并核对四项哈希与 `runId`，任一不符以非零退出。
 
 ## 图片编码
 
