@@ -1,7 +1,6 @@
 package com.xianying.beta.data.sync
 
 import android.content.Context
-import android.database.sqlite.SQLiteFullException
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
@@ -19,6 +18,7 @@ import com.xianying.beta.data.db.toMediaAsset
 import com.xianying.beta.data.db.toRefs
 import com.xianying.beta.data.index.AssetEncoder
 import com.xianying.beta.data.index.IndexVersions
+import com.xianying.beta.data.index.classifyWorkerFailure
 import com.xianying.beta.data.scan.CoordinatorPolicy
 import com.xianying.beta.data.scan.MediaStoreScanner
 import com.xianying.beta.data.scan.ScanQueryBuilder
@@ -29,7 +29,7 @@ import com.xianying.beta.data.task.FailureKind
 import com.xianying.beta.data.task.TaskFailurePolicy
 import com.xianying.beta.domain.event.EventBuilder
 import com.xianying.g0.model.OnnxMobileClipProvider
-import java.io.FileNotFoundException
+import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * 唯一扫描协调器 media-sync-coordinator：新素材只 bump desiredGeneration，
@@ -69,6 +69,9 @@ class MediaSyncWorker(
                 syncDao.setCompletedGeneration(targetGeneration)
             }
             Result.success()
+        } catch (cancelled: CancellationException) {
+            // 协程取消（如 Worker 被停止/进程退出前取消）不是业务失败，不得落库 FAILED。
+            throw cancelled
         } catch (error: Exception) {
             val decision = TaskFailurePolicy.decide(classify(error), runAttemptCount + 1)
             syncDao.updateState("FAILED", decision.reasonCode)
@@ -163,12 +166,7 @@ class MediaSyncWorker(
         if (uncovered.isNotEmpty()) assetDao.assignEvent(uncovered, null)
     }
 
-    private fun classify(error: Exception): FailureKind = when (error) {
-        is SecurityException -> FailureKind.PERMISSION
-        is FileNotFoundException -> FailureKind.ASSET_MISSING
-        is SQLiteFullException -> FailureKind.STORAGE_FULL
-        else -> FailureKind.INTERNAL
-    }
+    private fun classify(error: Exception): FailureKind = classifyWorkerFailure(error)
 
     companion object {
         const val UNIQUE_NAME = "media-sync-coordinator"

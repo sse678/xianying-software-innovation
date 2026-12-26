@@ -3,6 +3,7 @@ name: Beta Q0 Verification
 on:
   push:
     branches: ["main"]
+    tags: ["v*"]
   pull_request:
   workflow_dispatch:
 
@@ -26,7 +27,7 @@ jobs:
         run: python -m pip install -r tools/g0/requirements.txt
 
       - name: Run beta evidence gate tests
-        run: python -m unittest tools/g0/test_verify_beta_evidence.py -v
+        run: python -m unittest tools/g0/test_verify_beta_evidence.py tools/g0/test_collect_beta_evidence.py tools/g0/test_beta_workflow_gate.py -v
 
   beta-release-gate:
     name: Self-hosted beta release gate (D1/D2 evidence)
@@ -34,6 +35,7 @@ jobs:
     runs-on: [self-hosted, android, q0]
     env:
       BETA_EVIDENCE_DIR: ${{ github.workspace }}/.beta-evidence
+      BETA_EVIDENCE_HOST_DIR: ${{ vars.BETA_EVIDENCE_HOST_DIR }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -46,6 +48,29 @@ jobs:
       - name: Install evidence dependencies
         run: python -m pip install -r tools/g0/requirements.txt
 
+      - name: Stage beta evidence from self-hosted host directory
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $hostDir = $env:BETA_EVIDENCE_HOST_DIR
+          if ([string]::IsNullOrWhiteSpace($hostDir)) {
+            Write-Error "BETA_EVIDENCE_HOST_DIR repository variable is not set. On the self-hosted runner, collect real evidence with tools/g0/collect_beta_evidence.py (junit/run-instrumentation, q09 for D1 and D2, external Q0-08 trial JSONL, then manifest) into a persistent host directory, and set Settings -> Secrets and variables -> Actions -> Variables -> BETA_EVIDENCE_HOST_DIR to that absolute path. See docs/q0/beta-evidence-runbook.md."
+            exit 2
+          }
+          if (-not (Test-Path -LiteralPath $hostDir -PathType Container)) {
+            Write-Error "BETA_EVIDENCE_HOST_DIR does not exist or is not a directory: $hostDir"
+            exit 2
+          }
+          if (Test-Path -LiteralPath $env:BETA_EVIDENCE_DIR) {
+            Remove-Item -LiteralPath $env:BETA_EVIDENCE_DIR -Recurse -Force
+          }
+          Copy-Item -LiteralPath $hostDir -Destination $env:BETA_EVIDENCE_DIR -Recurse -Force
+          $staleSummary = Join-Path $env:BETA_EVIDENCE_DIR "beta-summary.json"
+          if (Test-Path -LiteralPath $staleSummary) {
+            Remove-Item -LiteralPath $staleSummary -Force
+          }
+          Write-Output "Staged beta evidence from $hostDir to $env:BETA_EVIDENCE_DIR"
+
       - name: Verify beta evidence release gate
         shell: pwsh
         run: |
@@ -53,6 +78,10 @@ jobs:
           $summary = Join-Path $env:BETA_EVIDENCE_DIR "beta-summary.json"
           python tools/g0/verify_beta_evidence.py $env:BETA_EVIDENCE_DIR --summary-out $summary
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not (Test-Path -LiteralPath $summary -PathType Leaf)) {
+            Write-Error "Verifier exited 0 but beta-summary.json is missing: $summary"
+            exit 2
+          }
           Write-Output "Beta evidence gate verified: $summary"
 
       - name: Upload beta gate summary and raw evidence
@@ -64,4 +93,22 @@ jobs:
             .beta-evidence/beta-summary.json
             .beta-evidence/gates/*.jsonl
             .beta-evidence/junit/*.xml
+            .beta-evidence/films/*.mp4
           if-no-files-found: warn
+
+  create-tag-release:
+    name: Publish GitHub Release only after Beta gate passes
+    needs: beta-release-gate
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout tag
+        uses: actions/checkout@v4
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: gh release create "$RELEASE_TAG" --generate-notes --verify-tag

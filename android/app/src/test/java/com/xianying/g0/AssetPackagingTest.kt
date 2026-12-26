@@ -29,6 +29,10 @@ class AssetPackagingTest {
                 "904ce7a0728947bfc4338710a013c987059aabf2cc0a266728576d75ccced533",
             "notices/MobileCLIP-ONNX-Derivative-Notice.txt" to
                 "4110d20a5ebdca3500a55b9d0cbdfa814537c1615088f9959d17db24203c346a",
+            "licenses/Apache-2.0.txt" to
+                "50e6751797c50dedd75ef1b8a0d9e42f5f8472e9fbce91f34718e9f97b0c780a",
+            "licenses/MIT.txt" to
+                "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c",
         )
         expected.forEach { (relative, expectedSha) ->
             val file = File(generated, relative)

@@ -1,0 +1,1726 @@
+{
+  "schemaVersion": "1.0.0",
+  "configuration": "debugRuntimeClasspath",
+  "generatedBy": "./gradlew --offline :app:dependencies --configuration debugRuntimeClasspath",
+  "snapshotFile": "docs/q0/runtime-dependencies.txt",
+  "licenseTexts": {
+    "Apache-2.0": {
+      "path": "licenses/Apache-2.0.txt",
+      "sha256": "50e6751797c50dedd75ef1b8a0d9e42f5f8472e9fbce91f34718e9f97b0c780a"
+    },
+    "MIT": {
+      "path": "licenses/MIT.txt",
+      "sha256": "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c"
+    }
+  },
+  "modelLicensesAndNotices": [
+    "licenses/MobileCLIP-Code-MIT.txt",
+    "licenses/Apple-ML-Research-Model-License.txt",
+    "notices/MobileCLIP-Source-Notice.txt",
+    "notices/MobileCLIP-ONNX-Derivative-Notice.txt"
+  ],
+  "components": {
+    "androidx.activity:activity-compose": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.9.3"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.activity:activity-ktx": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.9.3"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.activity:activity": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.9.3"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.annotation:annotation-experimental": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.4.1"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.annotation:annotation-jvm": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.8.1"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.annotation:annotation": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.8.1"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.appcompat:appcompat-resources": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.6.1"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.arch.core:core-common": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "2.2.0"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.arch.core:core-runtime": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "2.2.0"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.autofill:autofill": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.0.0"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.collection:collection-jvm": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.4.4"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.collection:collection-ktx": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.4.4"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.collection:collection": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.4.4"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.compose.animation:animation-android": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.7.6"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.compose.animation:animation-core-android": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.7.6"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.compose.animation:animation-core": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.7.6"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.compose.animation:animation": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.7.6"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.compose.foundation:foundation-android": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.7.6"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.compose.foundation:foundation-layout-android": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.7.6"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.compose.foundation:foundation-layout": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.7.6"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.compose.foundation:foundation": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.7.6"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.compose.material3:material3-android": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.3.1"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.compose.material3:material3": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.3.1"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.compose.material:material-android": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.7.6"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.compose.material:material-icons-core-android": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.7.6"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.compose.material:material-icons-core": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.7.6"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.compose.material:material-ripple-android": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.7.6"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.compose.material:material-ripple": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.7.6"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.compose.material:material": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.7.6"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.compose.runtime:runtime-android": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.7.6"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.compose.runtime:runtime-saveable-android": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.7.6"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.compose.runtime:runtime-saveable": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.7.6"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.compose.runtime:runtime": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.7.6"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.compose.ui:ui-android": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.7.6"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.compose.ui:ui-geometry-android": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.7.6"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.compose.ui:ui-geometry": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.7.6"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.compose.ui:ui-graphics-android": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.7.6"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.compose.ui:ui-graphics": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.7.6"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.compose.ui:ui-test-manifest": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.7.6"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.compose.ui:ui-text-android": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.7.6"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.compose.ui:ui-text": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.7.6"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.compose.ui:ui-tooling-android": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.7.6"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.compose.ui:ui-tooling-data-android": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.7.6"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.compose.ui:ui-tooling-data": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.7.6"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.compose.ui:ui-tooling-preview-android": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.7.6"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.compose.ui:ui-tooling-preview": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.7.6"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.compose.ui:ui-tooling": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.7.6"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.compose.ui:ui-unit-android": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.7.6"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.compose.ui:ui-unit": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.7.6"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.compose.ui:ui-util-android": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.7.6"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.compose.ui:ui-util": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.7.6"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.compose.ui:ui": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.7.6"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.compose:compose-bom": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "2024.12.01"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.concurrent:concurrent-futures-ktx": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.1.0"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.concurrent:concurrent-futures": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.1.0"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.core:core-ktx": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.15.0"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.core:core": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.15.0"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.customview:customview-poolingcontainer": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.0.0"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.customview:customview": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.0.0"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.emoji2:emoji2": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.3.0"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.exifinterface:exifinterface": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.3.7"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.graphics:graphics-path": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.0.1"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.interpolator:interpolator": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.0.0"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.lifecycle:lifecycle-common-java8": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "2.8.7"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.lifecycle:lifecycle-common-jvm": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "2.8.7"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.lifecycle:lifecycle-common": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "2.8.7"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.lifecycle:lifecycle-livedata-core-ktx": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "2.8.7"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.lifecycle:lifecycle-livedata-core": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "2.8.7"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.lifecycle:lifecycle-livedata": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "2.8.7"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.lifecycle:lifecycle-process": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "2.8.7"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.lifecycle:lifecycle-runtime-android": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "2.8.7"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.lifecycle:lifecycle-runtime-compose-android": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "2.8.7"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.lifecycle:lifecycle-runtime-compose": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "2.8.7"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.lifecycle:lifecycle-runtime-ktx-android": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "2.8.7"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.lifecycle:lifecycle-runtime-ktx": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "2.8.7"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.lifecycle:lifecycle-runtime": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "2.8.7"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.lifecycle:lifecycle-service": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "2.8.7"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.lifecycle:lifecycle-viewmodel-android": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "2.8.7"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.lifecycle:lifecycle-viewmodel-compose-android": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "2.8.7"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.lifecycle:lifecycle-viewmodel-compose": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "2.8.7"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.lifecycle:lifecycle-viewmodel-ktx": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "2.8.7"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.lifecycle:lifecycle-viewmodel-savedstate": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "2.8.7"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.lifecycle:lifecycle-viewmodel": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "2.8.7"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.media3:media3-common": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.5.1"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.media3:media3-container": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.5.1"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.media3:media3-database": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.5.1"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.media3:media3-datasource": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.5.1"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.media3:media3-decoder": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.5.1"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.media3:media3-effect": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.5.1"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.media3:media3-exoplayer": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.5.1"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.media3:media3-extractor": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.5.1"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.media3:media3-muxer": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.5.1"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.media3:media3-transformer": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.5.1"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.media3:media3-ui": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.5.1"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.media:media": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.7.0"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.navigation:navigation-common-ktx": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "2.8.5"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.navigation:navigation-common": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "2.8.5"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.navigation:navigation-compose": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "2.8.5"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.navigation:navigation-runtime-ktx": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "2.8.5"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.navigation:navigation-runtime": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "2.8.5"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.profileinstaller:profileinstaller": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.3.1"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.recyclerview:recyclerview": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.3.0"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.room:room-common": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "2.6.1"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.room:room-ktx": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "2.6.1"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.room:room-runtime": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "2.6.1"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.savedstate:savedstate-ktx": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.2.1"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.savedstate:savedstate": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.2.1"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.sqlite:sqlite-framework": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "2.4.0"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.sqlite:sqlite": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "2.4.0"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.startup:startup-runtime": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.1.1"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.tracing:tracing-ktx": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.2.0"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.tracing:tracing": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.2.0"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.vectordrawable:vectordrawable-animated": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.1.0"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.vectordrawable:vectordrawable": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.1.0"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.versionedparcelable:versionedparcelable": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.1.1"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.work:work-runtime-ktx": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "2.10.0"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "androidx.work:work-runtime": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "2.10.0"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "com.google.accompanist:accompanist-drawablepainter": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "0.32.0"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "com.google.guava:failureaccess": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.0.2"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "com.google.guava:guava": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "33.3.1-android"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "com.google.guava:listenablefuture": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "9999.0-empty-to-avoid-conflict-with-guava"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "com.microsoft.onnxruntime:onnxruntime-android": {
+      "license": "MIT",
+      "licenseFile": "licenses/MIT.txt",
+      "resolvedVersions": [
+        "1.20.0"
+      ],
+      "pomLicenseNames": [
+        "MIT License"
+      ]
+    },
+    "com.squareup.okhttp3:okhttp": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "4.12.0"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "com.squareup.okio:okio-jvm": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "3.9.0"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "com.squareup.okio:okio": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "3.9.0"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "io.coil-kt:coil-base": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "2.7.0"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "io.coil-kt:coil-compose-base": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "2.7.0"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "io.coil-kt:coil-compose": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "2.7.0"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "io.coil-kt:coil": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "2.7.0"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "org.jetbrains.kotlin:kotlin-bom": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.8.0"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "org.jetbrains.kotlin:kotlin-stdlib-common": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "2.0.21"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "org.jetbrains.kotlin:kotlin-stdlib-jdk7": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.9.0"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "org.jetbrains.kotlin:kotlin-stdlib-jdk8": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.9.0"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "org.jetbrains.kotlin:kotlin-stdlib": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "2.0.21"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "org.jetbrains.kotlinx:kotlinx-coroutines-android": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.9.0"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "org.jetbrains.kotlinx:kotlinx-coroutines-bom": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.9.0"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.9.0"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "org.jetbrains.kotlinx:kotlinx-coroutines-core": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.9.0"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "org.jetbrains.kotlinx:kotlinx-serialization-bom": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.6.3"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.6.3"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "org.jetbrains.kotlinx:kotlinx-serialization-core": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "1.6.3"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    },
+    "org.jetbrains:annotations": {
+      "license": "Apache-2.0",
+      "licenseFile": "licenses/Apache-2.0.txt",
+      "resolvedVersions": [
+        "23.0.0"
+      ],
+      "pomLicenseNames": [
+        "Apache License, Version 2.0",
+        "The Apache License, Version 2.0",
+        "The Apache Software License, Version 2.0"
+      ]
+    }
+  }
+}

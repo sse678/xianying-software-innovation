@@ -95,12 +95,14 @@ val prepareMobileClipAssets = tasks.register("prepareMobileClipAssets") {
             "licenses/MobileCLIP-Code-MIT.txt" to "e7b09f708a137b12d14656d05dce036353b426f53eebd215106738a00a0a9357",
             "notices/MobileCLIP-Source-Notice.txt" to "904ce7a0728947bfc4338710a013c987059aabf2cc0a266728576d75ccced533",
             "notices/MobileCLIP-ONNX-Derivative-Notice.txt" to "4110d20a5ebdca3500a55b9d0cbdfa814537c1615088f9959d17db24203c346a",
+            "licenses/Apache-2.0.txt" to "50e6751797c50dedd75ef1b8a0d9e42f5f8472e9fbce91f34718e9f97b0c780a",
+            "licenses/MIT.txt" to "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c",
         )
         val repoRoot = rootProject.projectDir.parentFile
         legalFiles.forEach { (relative, expectedSha) ->
             val input = File(repoRoot, relative)
-            require(input.isFile) { "missing model license/notice: $relative" }
-            require(sha256Hex(input) == expectedSha) { "model license/notice SHA-256 mismatch: $relative" }
+            require(input.isFile) { "missing model/component license or notice: $relative" }
+            require(sha256Hex(input) == expectedSha) { "legal file SHA-256 mismatch: $relative" }
             val destination = File(target, relative)
             destination.parentFile.mkdirs()
             input.copyTo(destination, overwrite = true)

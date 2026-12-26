@@ -108,10 +108,54 @@ jobs:
             Write-Output "Verified model asset $name ($destinationHash)"
           }
 
+      - name: Check component and model license inventory (Q0-05 / Q0-10)
+        run: python tools/g0/check_component_licenses.py --summary-out android/component-license-inventory-report.json
+
       - name: Run Gradle unit tests, lint and debug assemble
         run: |
           chmod +x android/gradlew
           ./android/gradlew -p android testDebugUnitTest lintDebug assembleDebug assembleDebugAndroidTest
+
+      - name: Verify Room schema, EDL suites, and APK bundled licenses (Q0-05)
+        run: |
+          git diff --exit-code -- android/app/schemas
+          python tools/g0/check_component_licenses.py --apk android/app/build/outputs/apk/debug/app-debug.apk --summary-out android/app/build/q0/component-license-report.json
+          python - <<'PY'
+          import glob, sys, xml.etree.ElementTree as ET
+          files = glob.glob("android/app/build/test-results/testDebugUnitTest/TEST-*.xml")
+          if not files:
+              sys.exit("no JUnit XML produced by testDebugUnitTest")
+          total = failures = errors = 0
+          suites = set()
+          for path in files:
+              root = ET.parse(path).getroot()
+              suites.add(root.get("name", ""))
+              total += int(root.get("tests", "0"))
+              failures += int(root.get("failures", "0"))
+              errors += int(root.get("errors", "0"))
+          required = [
+              "com.xianying.beta.domain.edl.EdlValidatorTest",
+              "com.xianying.g0.AssetPackagingTest",
+              "com.xianying.g0.ManifestPolicyTest",
+          ]
+          missing = [name for name in required if not any(s == name or s.endswith("." + name) for s in suites)]
+          print(f"JUnit summary: suites={len(files)} tests={total} failures={failures} errors={errors}")
+          if failures or errors or missing or total == 0:
+              sys.exit(f"JUnit gate failed: failures={failures} errors={errors} missingSuites={missing}")
+          PY
+
+      - name: Upload Q0 hosted evidence (JUnit XML, lint, APK, license report)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: q0-hosted-evidence
+          if-no-files-found: warn
+          retention-days: 14
+          path: |
+            android/app/build/test-results/testDebugUnitTest/TEST-*.xml
+            android/app/build/reports/lint-results-debug.*
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/q0/component-license-report.json
 
   self-hosted-device:
     name: Self-hosted D1/D2 benchmark and release gate
