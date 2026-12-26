@@ -18,6 +18,7 @@ import com.xianying.beta.data.db.SegmentEntity
 import com.xianying.beta.data.db.XianyingDatabase
 import com.xianying.beta.data.db.buildEdl
 import com.xianying.beta.data.cache.SegmentCacheVerifier
+import com.xianying.beta.data.export.ExportIntegrityPolicy
 import com.xianying.beta.data.export.ExportRegistrar
 import com.xianying.beta.data.task.FailureAction
 import com.xianying.beta.data.task.FailureKind
@@ -100,6 +101,12 @@ class RenderWorker(
             db.edlDao().shots(projectId, revision),
             db.edlDao().evidence(projectId, revision),
         )
+        val hash = sha256Text(projectId + "|" + revision)
+        val finalFile = File(applicationContext.filesDir, "exports/" + hash + ".mp4")
+        val existingOutput = db.outputDao().byHash(hash)
+        if (ExportIntegrityPolicy.canReuseOutput(existingOutput, projectId, revision, finalFile.isFile, finalFile.length())) {
+            return Outcome(Uri.parse(existingOutput!!.mediaStoreUri), usedFallback = false)
+        }
         val refs = db.segmentDao().refs(projectId, revision)
         if (refs.isEmpty()) throw IllegalStateException("EDL_MISSING")
         val segments = db.segmentDao().byKeys(refs.map { it.cacheKey }).associateBy { it.cacheKey }
@@ -112,6 +119,7 @@ class RenderWorker(
         val assets = db.assetDao().byIds(edl.shots.map { it.assetId }).associateBy { it.id }
         val cacheDir = File(applicationContext.filesDir, "clips").apply { mkdirs() }
         val renderer = PhotoSegmentRenderer(applicationContext)
+        val renderedSegments = mutableListOf<SegmentEntity>()
         for (ref in plan.toRender) {
             val shot = shotsByOrder[ref.orderIndex] ?: throw IllegalStateException("EDL_MISSING")
             val asset = assets[shot.assetId] ?: throw FileNotFoundException("asset")
@@ -130,7 +138,7 @@ class RenderWorker(
                 temp.delete()
                 throw IllegalStateException("CACHE_VERIFY_FAILED")
             }
-            db.segmentDao().upsert(SegmentEntity(shot.cacheKey, target.absolutePath, size, sha, "DONE", System.currentTimeMillis()))
+            renderedSegments.add(SegmentEntity(shot.cacheKey, target.absolutePath, size, sha, "DONE", System.currentTimeMillis()))
         }
         val requests = refs.sortedBy { it.orderIndex }.map { ref ->
             val shot = shotsByOrder[ref.orderIndex] ?: throw IllegalStateException("EDL_MISSING")
@@ -139,9 +147,10 @@ class RenderWorker(
         }
         val filmTemp = File(cacheDir, "film-" + projectId + "-" + revision + ".tmp.mp4")
         val film = renderer.renderFilm(requests, cacheDir, filmTemp, verifiedKeys + plan.toRender.map { it.cacheKey })
+        for (segment in ExportIntegrityPolicy.segmentsToPersist(renderedSegments, filmCompleted = true, usedCompositionFallback = film.usedCompositionFallback)) {
+            db.segmentDao().upsert(segment)
+        }
         verifyDuration(filmTemp, edl.shots.map { it.durationMs })
-        val hash = sha256Text(projectId + "|" + revision)
-        val finalFile = File(applicationContext.filesDir, "exports/" + hash + ".mp4")
         finalFile.parentFile?.mkdirs()
         val filmSize = filmTemp.length()
         val filmSha = SegmentCacheVerifier.sha256(filmTemp)
