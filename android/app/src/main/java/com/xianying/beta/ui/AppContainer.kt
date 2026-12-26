@@ -2,6 +2,8 @@ package com.xianying.beta.ui
 
 import android.app.Application
 import android.content.Context
+import android.content.pm.PackageManager
+import androidx.core.content.ContextCompat
 import com.xianying.beta.data.db.AccessScope
 import com.xianying.beta.data.db.XianyingDatabase
 import com.xianying.beta.data.render.RenderWorker
@@ -58,11 +60,29 @@ class AppContainer(private val context: Context) {
         db.projectDao(), db.edlDao(), db.segmentDao(), embedder,
     )
     val editPlan = EditPlanUseCase(db.assetDao(), db.projectDao(), db.edlDao(), db.segmentDao())
-    val retryTask = RetryTaskUseCase(db.projectDao(), startScan, scheduler)
+    val retryTask = RetryTaskUseCase(
+        db.projectDao(), startScan, scheduler,
+        accessScopeProvider = { currentScanScope(context) },
+    )
     val export = ExportUseCase(db.projectDao(), db.edlDao(), db.segmentDao(), scheduler)
     val query = QueryUseCase(
         db.assetDao(), db.eventDao(), db.projectDao(),
         db.edlDao(), db.outputDao(), db.syncStateDao(),
     )
     val importAssets = ImportAssetsUseCase(context, db.assetDao(), startScan)
+}
+
+/** 按当前系统实时授权推导扫描范围；无授权返回 null（与 ScanScreen 一致：非 FULL 仅扫图片）。 */
+private fun currentScanScope(context: Context): Pair<AccessScope, Boolean>? {
+    fun granted(permission: String): Boolean =
+        ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
+    val grants = mapOf(
+        "android.permission.READ_EXTERNAL_STORAGE" to granted("android.permission.READ_EXTERNAL_STORAGE"),
+        "android.permission.READ_MEDIA_IMAGES" to granted("android.permission.READ_MEDIA_IMAGES"),
+        "android.permission.READ_MEDIA_VIDEO" to granted("android.permission.READ_MEDIA_VIDEO"),
+        "android.permission.READ_MEDIA_VISUAL_USER_SELECTED" to
+            granted("android.permission.READ_MEDIA_VISUAL_USER_SELECTED"),
+    )
+    val scope = scopeFromGrants(grants) ?: return null
+    return scope to (scope == AccessScope.FULL)
 }

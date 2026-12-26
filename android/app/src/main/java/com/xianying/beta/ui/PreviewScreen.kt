@@ -62,12 +62,24 @@ fun PreviewScreen(
     val edlRevision = remember { mutableStateOf(0L) }
     val message = remember { mutableStateOf<String?>(null) }
     val exportBusy = remember { mutableStateOf(false) }
+    val indexProgress = remember { mutableStateOf<Pair<Int, Int>?>(null) }
     val coroutineScope = rememberCoroutineScope()
     vm.projectId = projectId
 
     LaunchedEffect(projectId) {
         while (true) {
-            val p = container.query.project(projectId)
+            var p = container.query.project(projectId)
+            if (p != null && p.flowType == "INDEX" &&
+                (p.state == ProjectState.INDEXING.name || p.state == ProjectState.SCANNING.name)
+            ) {
+                val sync = container.query.syncStatus()
+                indexProgress.value = sync.indexed to sync.total
+                if (container.retryTask.reconcileIndexRetry(projectId, sync.state, sync.reasonCode)) {
+                    p = container.query.project(projectId)
+                }
+            } else {
+                indexProgress.value = null
+            }
             project.value = p
             val outputs = container.query.outputs(projectId)
             latestOutputRevision.value = outputs.maxOfOrNull { it.revision }
@@ -113,7 +125,10 @@ fun PreviewScreen(
             p.state == ProjectState.EXPORTED.name && pendingRevision ->
                 "脚本已更新至修订 ${p.currentRevision}，尚未生成新成片"
             p.state == ProjectState.EXPORTED.name -> "已导出并登记到系统相册（修订 ${p.currentRevision}）"
-            p.state == ProjectState.FAILED.name -> "渲染失败：${p.reasonCode ?: "UNKNOWN"}"
+            p.state == ProjectState.FAILED.name ->
+                if (p.flowType == "INDEX") "索引失败：${p.reasonCode ?: "UNKNOWN"}（可重试索引）" else "渲染失败：${p.reasonCode ?: "UNKNOWN"}"
+            p.state == ProjectState.INDEXING.name || p.state == ProjectState.SCANNING.name ->
+                "正在索引相册素材" + (indexProgress.value?.let { "（已索引 ${it.first}/${it.second}）" } ?: "…")
             else -> "当前状态：${p.state}"
         }
         Text(stateLabel, style = MaterialTheme.typography.titleMedium)
@@ -139,7 +154,7 @@ fun PreviewScreen(
                     )
                 }
             }
-            ProjectState.RENDERING.name -> {
+            ProjectState.RENDERING.name, ProjectState.INDEXING.name, ProjectState.SCANNING.name -> {
                 LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                 val oldOut = output.value
                 if (oldOut != null && oldOut.revision < p.currentRevision) {
